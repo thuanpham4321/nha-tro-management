@@ -88,7 +88,7 @@ class _RoomInventoryPageState extends State<RoomInventoryPage> {
   }
   Future<void> search() async {
     final next=await showRoomFilters(context,widget.rows,filters);
-    if(mounted && next!=null) reload(next:next);
+    if(mounted && next!=null) { reload(next:next); }
   }
   void detail(Map<String,dynamic> room) {
     showDialog<void>(context:context,builder:(_)=>AlertDialog(
@@ -100,10 +100,10 @@ class _RoomInventoryPageState extends State<RoomInventoryPage> {
   @override
   Widget build(BuildContext context)=>FutureBuilder<Map<String,dynamic>>(future:data,builder:(context,snapshot){
     if(snapshot.connectionState!=ConnectionState.done) return const Scaffold(body:Center(child:CircularProgressIndicator()));
-    if(snapshot.hasError) return Scaffold(appBar:AppBar(),body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+    if(snapshot.hasError) { return Scaffold(appBar:AppBar(),body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
       const Text('Chưa kết nối được dữ liệu phòng'),
       TextButton(onPressed:()=>reload(nextPage:page),child:const Text('Thử lại')),
-    ])));
+    ]))); }
     final result=snapshot.data!, all=(result['items'] as List).cast<Map<String,dynamic>>();
     final schematic=all.length==100 && filters.query.isEmpty && filters.occupancy.isEmpty && filters.availability.isEmpty;
     final start=(page-1)*4;
@@ -111,15 +111,15 @@ class _RoomInventoryPageState extends State<RoomInventoryPage> {
     final top=schematic ? all.skip(50+start).take(4).toList() : <Map<String,dynamic>>[];
     final rooms=schematic ? [...bottom,...top] : all.skip((page-1)*pageSize).take(pageSize).toList();
     final slots=schematic ? [...List.generate(bottom.length,(i)=>i),...List.generate(top.length,(i)=>i+4)] : null;
-    if(rooms.isEmpty) return Scaffold(appBar:AppBar(),body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+    if(rooms.isEmpty) { return Scaffold(appBar:AppBar(),body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
       const Text('Không tìm thấy phòng phù hợp'),
       TextButton(onPressed:search,child:const Text('Tìm và lọc phòng')),
       TextButton(onPressed:()=>reload(next:RoomFilters(row:filters.row)),child:const Text('Xóa bộ lọc')),
-    ])));
+    ]))); }
     final current=rooms.where((r)=>r['code']==selected).firstOrNull ?? rooms.first;
     return FigmaRoomScreen(name:'A04',rooms:rooms,overview:all,slotIndices:slots,rowCode:filters.row,selected:current['code'] as String,
       onSelect:(code)=>setState(()=>selected=code),onSearch:search,
-      onOverview:(index) { if(index<all.length) setState(() {page=(schematic ? (index%50)~/4 : index~/pageSize)+1; selected=all[index]['code'] as String;}); },
+      onOverview:(index) { if(index<all.length) { setState(() {page=(schematic ? (index%50)~/4 : index~/pageSize)+1; selected=all[index]['code'] as String;}); } },
       canPrevious:page>1,canNext:page*pageSize<(result['total'] as int),
       onPrevious:()=>setState((){page--; selected=null;}),onNext:()=>setState((){page++; selected=null;}),onDetail:()=>detail(current));
   });
