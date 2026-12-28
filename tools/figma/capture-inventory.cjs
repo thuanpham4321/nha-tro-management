@@ -1,5 +1,6 @@
 // Render the inventory screen against synthetic API responses for CI review.
 const http=require('node:http');
+const assert=require('node:assert/strict');
 const {once}=require('node:events');
 const fs=require('node:fs');
 const {chromium}=require(process.cwd()+'/node_modules/playwright');
@@ -31,6 +32,22 @@ const {chromium}=require(process.cwd()+'/node_modules/playwright');
     await page.getByText('Lọc phòng',{exact:true}).waitFor();
     fs.mkdirSync('figma-screenshots',{recursive:true});
     await page.screenshot({path:'figma-screenshots/W05-inventory.png',fullPage:true});
+    await page.getByRole('link',{name:'Chọn A003',exact:true}).click();
+    await page.waitForURL(url=>url.searchParams.get('selected')==='A003');
+    await page.getByRole('link',{name:'Trang sau',exact:true}).click();
+    await page.waitForURL(url=>url.searchParams.get('page')==='2');
+    await page.getByLabel('Tìm mã phòng').fill('A002');
+    await page.getByLabel('Trạng thái thuê').selectOption('OCCUPIED');
+    await page.getByLabel('Khả dụng').selectOption('READY');
+    await page.getByRole('button',{name:'Lọc phòng'}).click();
+    await page.waitForURL(url=>url.searchParams.get('q')==='A002');
+    await page.getByRole('link',{name:/^A002,/}).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('occupancy'),'OCCUPIED');
+    await page.getByLabel('Tìm mã phòng').fill('ZZZ');
+    await page.getByRole('button',{name:'Lọc phòng'}).click();
+    await page.getByText('Không tìm thấy phòng phù hợp.').waitFor();
+    await page.getByRole('link',{name:'Xóa bộ lọc'}).first().click();
+    await page.getByRole('link',{name:'Trang sau',exact:true}).waitFor();
     await page.close();
   } finally {if(browser) await browser.close();api.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

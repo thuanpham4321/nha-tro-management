@@ -87,3 +87,16 @@ Mobile frames 393×852; Desktop 1440×1024 (kích thước canvas, không phải
 - Accessibility: contrast, keyboard focus, label form, screen reader, logical navigation, responsive text wrapping; scan camera permissions, denied fallback.
 - UI chưa thấy: empty/loading/error/permission/retry/batch partial/adjustment/refund/transfer/opening import detail; tạo bằng pattern Figma rồi PO signoff. Thiết kế thật lấy từng node get_design_context trước coding, chụp đối chiếu Web/Mobile, ghi link/FR/TC vào PR. Không nhúng toàn bộ screenshot làm UI.
 
+
+## Nguồn ảnh tham chiếu mới
+
+Theo xác nhận của PO, dùng ảnh gốc trong `docs/design/web/` và
+`docs/design/mobile/` cùng tài liệu này để đối chiếu. Tại lần kiểm tra này,
+chưa tìm thấy hai thư mục trong workspace hoặc nhánh PR #1. Chưa thể xác minh
+W05/A04 theo ảnh gốc. Cần bổ sung ảnh vào nhánh PR hoặc cung cấp đường dẫn
+đến bộ ảnh. Không gọi Figma MCP khi công cụ không khả dụng.
+
+Ngay cả khi có ảnh raster, cần xác nhận thêm font và weight chính xác, token
+màu, kích thước và spacing theo đơn vị thiết kế, nguồn icon/ảnh gốc, biến thể
+component, breakpoint, trạng thái focus/disabled/loading/error và luồng tương
+tác không xuất hiện trong ảnh. Không dùng ảnh chụp làm giao diện ứng dụng.

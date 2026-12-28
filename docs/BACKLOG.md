@@ -45,3 +45,12 @@ Mỗi slice cần yêu cầu và ca kiểm thử tương ứng trong SRS, BUSINE
 2. Kiểm thử tra cứu 800 phòng với mọi tổ hợp trạng thái thuê và khả dụng, phân trang, tổng và tìm mã. Bằng chứng nằm trong test_inventory_browse.py và CI.
 3. Hồ sơ và lịch sử khách cần điều kiện Gate 1 đã nghiệm thu. Tìm theo tên/điện thoại phụ thuộc hồ sơ khách.
 4. QR và thao tác quản trị dãy/phòng tiếp tục BLOCKED theo phụ thuộc Gate 1. Không mở luồng ghi để thay thế.
+
+## Đối chiếu ảnh thiết kế
+
+- BLOCKED phần nghiệm thu thị giác W05/A04. PO đã chỉ định ảnh tại
+  `docs/design/web/` và `docs/design/mobile/`, nhưng chưa thấy các thư mục
+  trong workspace hoặc nhánh PR #1 khi kiểm tra.
+- Sau khi có ảnh, đối chiếu từng màn hình và bộ lọc, ghi nhận sai lệch,
+  render lại và xin xác nhận các trạng thái không có trong ảnh. Giữ API và
+  nghiệp vụ hiện có. Authentication/RBAC tiếp tục BLOCKED.

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -52,4 +53,28 @@ void main() {
     expect(result?.row,'A');
     expect(result?.query,'A012');
   });
+  testWidgets('Room selection, paging and detail use the API response', (tester) async {
+    final semantics=tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+    await tester.runAsync(FigmaAssets.load);
+    final rooms=List.generate(10,(i)=><String,dynamic>{
+      'id':i+1,'code':'A${(i+1).toString().padLeft(3,'0')}','row':'A',
+      'occupancy':i==8?'RESERVED':'OCCUPIED','availability':'READY',
+    });
+    final client=MockClient((request) async => http.Response(jsonEncode({'items':rooms,'total':rooms.length}),200));
+    await tester.pumpWidget(MaterialApp(home:RoomInventoryPage(client:client,
+      rows:[{'code':'A','name':'Dãy A'}],initial:const RoomFilters(row:'A'))));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('A001,')),findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Phòng sau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('A009,')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Xem phòng'));
+    await tester.pumpAndSettle();
+    expect(find.text('Phòng A009'),findsOneWidget);
+    expect(find.text('Đã giữ · Sẵn sàng'),findsOneWidget);
+    client.close();
+  });
+
 }

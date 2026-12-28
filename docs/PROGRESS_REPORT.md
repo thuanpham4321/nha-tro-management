@@ -46,3 +46,14 @@ Nguồn kiểm kê là nhánh feature hiện tại. Trạng thái phản ánh co
 - create_session trả lỗi Unknown tool. Chưa xác minh được quyền đọc file bằng MCP trong phiên này. Không thay đổi W05/A04 hoặc API.
 - Bổ sung kiểm thử hợp đồng đọc 800 phòng, 8 dãy, mọi tổ hợp trạng thái thuê và khả dụng, tổng lọc, tìm mã và phân trang. Kiểm thử dùng SQLite và dữ liệu tổng hợp, không thay thế nghiệm thu PostgreSQL hoặc UAT.
 - Gate 2 chưa nghiệm thu. Authentication và RBAC giữ BLOCKED.
+
+## Checkpoint tham chiếu ảnh thiết kế
+
+- Chưa thấy `docs/design/web/` và `docs/design/mobile/` trong workspace hoặc
+  nhánh PR #1. Chưa đối chiếu được ảnh gốc và chưa nghiệm thu giao diện.
+- Bổ sung kiểm tra thao tác chọn phòng, phân trang, lọc và trạng thái rỗng
+  cho Web, cùng kiểm tra chọn và xem chi tiết trên Mobile. Kết quả chạy CI
+  cần được xác minh trên commit tương ứng.
+- Font chính xác, token, component, icon gốc, responsive và các trạng thái
+  tương tác chưa thể xác minh. Xem DESIGN_HANDOFF.md để biết phần cần xác nhận.
+- Không đổi API, database hoặc nghiệp vụ. Authentication/RBAC vẫn BLOCKED.
