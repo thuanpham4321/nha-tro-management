@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+final inventoryClientProvider = Provider<http.Client>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
 void main() => runApp(const ProviderScope(child: RentalApp()));
 
 class RentalApp extends StatelessWidget {
@@ -80,17 +86,17 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class RowsPage extends StatefulWidget {
+class RowsPage extends ConsumerStatefulWidget {
   const RowsPage({super.key});
   @override
-  State<RowsPage> createState() => _RowsPageState();
+  ConsumerState<RowsPage> createState() => _RowsPageState();
 }
 
-class _RowsPageState extends State<RowsPage> {
+class _RowsPageState extends ConsumerState<RowsPage> {
   late Future<List<dynamic>> rows = loadRows();
   Future<List<dynamic>> loadRows() async {
     const base = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000/api/v1');
-    final response = await http.get(Uri.parse('$base/rows')).timeout(const Duration(seconds: 10));
+    final response = await ref.read(inventoryClientProvider).get(Uri.parse('$base/rows')).timeout(const Duration(seconds: 10));
     if (response.statusCode != 200) {
       throw Exception('API unavailable');
     }
