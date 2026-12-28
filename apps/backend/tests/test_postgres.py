@@ -25,3 +25,8 @@ def test_inventory_api():
         assert response.json()["total"] == 100
         assert len(response.json()["items"]) == 100
         assert client.get("/api/v1/rooms", params={"page_size":101}).status_code == 422
+
+def test_image_table_migrated():
+    from sqlalchemy import inspect
+    from app.db import engine
+    assert inspect(engine).has_table("image_records")

@@ -1,6 +1,7 @@
 from alembic import context
 from sqlalchemy import create_engine
 from app.db import Base, database_url
+from app import image_repository
 target_metadata = Base.metadata
 if context.is_offline_mode():
     context.configure(url=database_url(), target_metadata=target_metadata, literal_binds=True)

@@ -62,3 +62,14 @@ Gate 1 hiện có khung Web danh sách dãy và phòng, Mobile có trang khởi 
 Web hiển thị dãy và số phòng từ API theo bố cục thanh bên của W01. Khi chưa có tài sản hình khu trọ, màn hình dùng danh sách dãy. Mobile dùng bố cục A02 với các thao tác chưa triển khai được vô hiệu hóa. Nút tìm phòng mở danh sách dãy từ API. Dùng `--dart-define=API_URL=http://10.0.2.2:8000/api/v1` cho Android emulator khi chạy API local. Thiết bị khác cần địa chỉ API có thể truy cập.
 
 CI lần đầu có lỗi Flutter do thiếu flutter_lints trong runner được tạo tạm. Đã bổ sung dependency. Cần chờ lần chạy tiếp theo để xác nhận.
+
+## Lưu ảnh mẫu
+
+Sau khi chạy migration, cấu hình IMAGE_BUCKET và tùy chọn S3_ENDPOINT cho ứng dụng sử dụng dịch vụ S3 tương thích đã có. Từ apps/backend chạy
+
+```sh
+python -m app.image_cli import /duong-dan/anh-mau.png
+python -m app.image_cli export 1 /duong-dan/anh-xuat.png
+```
+
+Lệnh import trả ID bản ghi. Metadata được lưu trong PostgreSQL. Test dùng Moto để mô phỏng S3, chưa thay thế kiểm tra với dịch vụ S3 thực. Nếu ghi database thất bại sau khi tải ảnh, object có thể còn tồn tại và cần được đối soát. Luồng tải ảnh qua giao diện và quyền truy cập chưa triển khai.
