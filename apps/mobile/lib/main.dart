@@ -114,7 +114,12 @@ class _RowsPageState extends ConsumerState<RowsPage> {
         if (snapshot.hasError) {
           return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('Chưa kết nối được hệ thống'),
-          TextButton(onPressed: () => setState(() => rows = loadRows()), child: const Text('Thử lại')),
+          TextButton(onPressed: () {
+            final nextRows = loadRows();
+            setState(() {
+              rows = nextRows;
+            });
+          }, child: const Text('Thử lại')),
         ]));
         }
         final items = snapshot.data ?? [];
