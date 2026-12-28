@@ -146,7 +146,7 @@ class _RowsPageState extends ConsumerState<RowsPage> {
         if (items.isEmpty) {
           return const Center(child: Text('Chưa có dãy phòng'));
         }
-        return const FigmaRoomScreen(name:'A03');
+        return FigmaRoomScreen(name:'A03', rows: items.cast<Map<String, dynamic>>());
       },
     ),
   );

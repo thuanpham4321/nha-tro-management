@@ -62,3 +62,16 @@ Volume PostgreSQL và S3Mock được giữ lại khi dừng. Khi thay source, c
 - Nếu thay giá trị trong .env sau khi PostgreSQL đã có dữ liệu, tài khoản trong volume vẫn giữ giá trị lúc tạo. Khôi phục cấu hình local tương ứng trước khi chạy lại.
 
 Authentication và RBAC đang BLOCKED. Gate 1 chưa nghiệm thu. Môi trường này dành cho thử nghiệm local với dữ liệu demo.
+
+
+## Kiểm tra tổng hợp dãy
+
+Sau khi Compose đã chạy, dùng lệnh sau để xem số phòng theo trạng thái của từng dãy.
+
+```sh
+curl -fsS http://localhost:8000/api/v1/rows
+```
+
+Mở http://localhost:3000 để xem tổng quan từ API. Trong Mobile, vào Phòng trọ
+để xem số phòng có người của dãy A. Các số liệu tài chính trên frame chưa
+tích hợp vẫn là mẫu thiết kế, chưa dùng để đối soát.

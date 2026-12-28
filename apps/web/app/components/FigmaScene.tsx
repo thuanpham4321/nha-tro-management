@@ -10,6 +10,14 @@ type Item = {type:string; m:Matrix; clips:Box[]; opacity:number; d?:number[][]; 
   shadow?:{x:number;y:number;blur:number;color:number[]}|null};
 type Hit = {label:string;value:string;m:Matrix;w:number;h:number};
 type Scene = {width:number;height:number;items:Item[];hits:Hit[]};
+export type RowSummary = {code:string; name:string; room_count:number;
+  occupancy_counts:{OCCUPIED:number; EMPTY:number; RESERVED:number}; available_count:number};
+export function inventoryHeadline(rows:RowSummary[]) {
+  const occupied=rows.reduce((n,r)=>n+r.occupancy_counts.OCCUPIED,0);
+  const empty=rows.reduce((n,r)=>n+r.occupancy_counts.EMPTY,0);
+  return `${rows.length} dãy, ${occupied} phòng có người, ${empty} phòng trống`;
+}
+const headlineTemplate = '8 dãy, 752 phòng có người, 48 phòng trống';
 export type SceneName = 'W01'|'W05'|'A03'|'A04';
 const data = JSON.parse(gunzipSync(readFileSync(join(process.cwd(),'public/figma/scenes.json.gz'))).toString('utf8')) as Record<SceneName,Scene>;
 const matrix = (m:Matrix) => 'matrix('+m.join(' ')+')';
@@ -17,7 +25,7 @@ const color = (c?:number[]) => c ? '#'+c.slice(0,3).map(n=>Math.round(n).toStrin
 const path = (commands:number[][] = []) => commands.map(([op,...v]) =>
   op === 0 ? 'Z' : ['','M','L','Q','C'][op]+v.map(n=>Number(n.toFixed(4))).join(' ')).join(' ');
 
-export function FigmaScene({name, hrefFor}: {name:SceneName; hrefFor:(value:string)=>string|undefined}) {
+export function FigmaScene({name, hrefFor, rows}: {name:SceneName; hrefFor:(value:string)=>string|undefined; rows?:RowSummary[]}) {
   const scene = data[name];
   const clips = new Map<string,number>();
   for (const item of scene.items) for (const box of item.clips) {
@@ -35,6 +43,7 @@ export function FigmaScene({name, hrefFor}: {name:SceneName; hrefFor:(value:stri
         <rect width={it.w} height={it.h} rx={it.r}/>
       </clipPath>)}</defs>
       <g aria-hidden="true">{scene.items.map((it,i)=>{
+        if (name === 'W01' && rows && it.text === headlineTemplate) return null;
         const fill=color(it.color);
         let element;
         if(it.type==='path') element=<path d={path(it.d)} fill={fill} fillOpacity={it.color?.[3] ?? 1} fillRule={it.rule==='ODD'?'evenodd':'nonzero'}/>;
@@ -45,6 +54,11 @@ export function FigmaScene({name, hrefFor}: {name:SceneName; hrefFor:(value:stri
         for(const box of [...it.clips].reverse()) result=<g clipPath={`url(#${name}-clip-${clips.get(JSON.stringify(box))})`}>{result}</g>;
         return <g key={i}>{result}</g>;
       })}</g>
+      {name === 'W01' && rows && (() => {
+        const origin=scene.items.find(it=>it.text===headlineTemplate);
+        return origin && <text x={origin.m[4]} y={origin.m[5]} fontSize={Math.abs(origin.m[0])}
+          fontFamily="Arial, sans-serif" fill={color(origin.color)} aria-label={inventoryHeadline(rows)}>{inventoryHeadline(rows)}</text>;
+      })()}
       {scene.hits.map((hit,i)=>{const href=hrefFor(hit.value);return href && <g key={i} transform={matrix(hit.m)}><a href={href} aria-label={hit.label} className="figma-hit">
         <title>{hit.label}</title><rect width={hit.w} height={hit.h} fill="transparent"/>
       </a></g>})}

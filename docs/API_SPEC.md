@@ -181,3 +181,12 @@ Preview body {tenant_id,amount_vnd:1700000,mode:"SPECIFIC",targets:[{charge_id,a
 | audit/read users/restore/reopen | owner | delegated audit | no | no | no |
 
 Permissions additive if user multiple roles; row scope union per granted role must be defined (default user scope applies all nonowner roles, no expanding scope through tenant). Sensitive fields separately granted. Every endpoint integration tests direct ID access and scope.
+
+
+## Hợp đồng đã triển khai cho tổng hợp dãy
+
+GET /api/v1/rows trả danh sách dãy theo mã, với code, name, room_count,
+occupancy_counts gồm OCCUPIED, EMPTY, RESERVED và available_count.
+available_count chỉ đếm phòng đồng thời EMPTY và READY. Dãy không có phòng
+trả các bộ đếm bằng 0. Các trường là tổng hợp từ database, không cần migration.
+Đây là API demo local hiện tại. Phạm vi quyền theo dãy vẫn BLOCKED cùng Gate 1.

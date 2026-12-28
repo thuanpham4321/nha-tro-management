@@ -1,9 +1,27 @@
 """Read-only inventory queries. Occupancy and availability are independent."""
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from .db import Room, Row
 
 OCCUPANCIES = ("EMPTY", "RESERVED", "OCCUPIED")
 AVAILABILITIES = ("READY", "REPAIR", "INACTIVE")
+
+
+def list_rows(session):
+    """Inventory totals come from rooms, including rows with no rooms."""
+    count_when = lambda condition: func.count(case((condition, 1)))
+    records = session.execute(
+        select(Row.code, Row.name, func.count(Room.id),
+               count_when(Room.occupancy == "OCCUPIED"),
+               count_when(Room.occupancy == "EMPTY"),
+               count_when(Room.occupancy == "RESERVED"),
+               count_when((Room.occupancy == "EMPTY") & (Room.availability == "READY")))
+        .outerjoin(Room, Room.row_id == Row.id)
+        .group_by(Row.id, Row.code, Row.name).order_by(Row.code)
+    )
+    return [{"code": code, "name": name, "room_count": total,
+             "occupancy_counts": {"OCCUPIED": occupied, "EMPTY": empty, "RESERVED": reserved},
+             "available_count": available}
+            for code, name, total, occupied, empty, reserved, available in records]
 
 
 def room_view(room, row_code):

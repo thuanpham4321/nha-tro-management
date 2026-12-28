@@ -58,13 +58,23 @@ Path _path(dynamic raw) {
   return path;
 }
 
+String inventoryRowOccupancy(Map<String, dynamic> row) {
+  final counts = row['occupancy_counts'] as Map?;
+  if (counts == null || row['room_count'] == null) return 'Chưa có số liệu';
+  return "${counts['OCCUPIED']}/${row['room_count']} phòng có người";
+}
+
 class FigmaPainter extends CustomPainter {
   final Map<String, dynamic> scene;
   final Map<String, ui.Image> images;
-  FigmaPainter(this.scene, this.images);
+  final List<Map<String, dynamic>>? rows;
+  final String? name;
+  FigmaPainter(this.scene, this.images, {this.rows, this.name});
   @override
   void paint(Canvas canvas, Size size) {
+    final liveRow = name == 'A03' ? rows?.where((r) => r['code'] == 'A').firstOrNull : null;
     for (final item in scene['items'] as List) {
+      if (liveRow != null && (item['text'] == 'Dãy A thiếu' || item['text'] == '18 trong 98 phòng')) continue;
       canvas.save();
       for (final clip in item['clips'] as List) {
         canvas.clipPath(_box(clip).transform(_matrix(clip['m'])));
@@ -116,26 +126,54 @@ class FigmaPainter extends CustomPainter {
       if (opacity < 1) canvas.restore();
       canvas.restore();
     }
+    if (liveRow != null) {
+      void drawLabel(String text, double x, Color color, FontWeight weight, {bool right = false}) {
+        final painter = TextPainter(
+          text: TextSpan(text:text, style:TextStyle(fontSize:18, color:color, fontWeight:weight)),
+          textDirection: TextDirection.ltr, textAlign:right ? TextAlign.right : TextAlign.left,
+        )..layout(maxWidth:180);
+        final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+        painter.paint(canvas, Offset(x,575.615 - baseline));
+      }
+      drawLabel('Dãy A',32,const Color(0xff4e545c),FontWeight.normal);
+      drawLabel(inventoryRowOccupancy(liveRow),181,const Color(0xff17191c),FontWeight.w600, right:true);
+    }
   }
   @override
-  bool shouldRepaint(covariant FigmaPainter oldDelegate) => oldDelegate.scene != scene || oldDelegate.images != images;
+  bool shouldRepaint(covariant FigmaPainter oldDelegate) => oldDelegate.scene != scene || oldDelegate.images != images || oldDelegate.rows != rows || oldDelegate.name != name;
 }
 
 class FigmaRoomScreen extends StatelessWidget {
   final String name;
   final FigmaAssets? assets;
-  const FigmaRoomScreen({super.key, required this.name, this.assets});
+  final List<Map<String, dynamic>>? rows;
+  const FigmaRoomScreen({super.key, required this.name, this.assets, this.rows});
+
+  String _rowLabel(String code) {
+    final row = rows?.where((r) => r['code'] == code).firstOrNull;
+    final counts = row?['occupancy_counts'] as Map?;
+    return counts == null ? 'Dãy $code' : 'Dãy $code, ${row!['room_count']} phòng, '
+      '${counts['OCCUPIED']} có người, ${counts['EMPTY']} phòng trống';
+  }
 
   Widget buildScene(BuildContext context, FigmaAssets loaded) {
     final scene = loaded.scenes[name] as Map<String, dynamic>;
     return Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
       width:_number(scene['width']), height:_number(scene['height']),
       child: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter:FigmaPainter(scene,loaded.images))),
+        Positioned.fill(child: CustomPaint(painter:FigmaPainter(scene,loaded.images, rows:rows, name:name))),
+        if (name == 'A03' && (rows == null || rows!.any((row) => row['code'] == 'A')))
+          Positioned(left:32,top:596,width:329,height:58,child:Semantics(
+            button:true, label:'Mở dãy A', child:GestureDetector(
+              behavior:HitTestBehavior.opaque,
+              onTap:() => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => FigmaRoomScreen(name:'A04', rows:rows))),
+            ),
+          )),
         for (final hit in scene['hits'] as List)
-          if (name == 'A03' && hit['value'] == 'A')
-            _HitTarget(hit:hit, onTap:() => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const FigmaRoomScreen(name:'A04'))))
+          if (name == 'A03' && hit['value'] == 'A' && (rows == null || rows!.any((row) => row['code'] == hit['value'])))
+            _HitTarget(hit:hit, label:_rowLabel(hit['value']), onTap:() => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => FigmaRoomScreen(name:'A04', rows:rows))))
           else if (name == 'A04' && hit['value'] == 'back')
             _HitTarget(hit:hit, onTap:() => Navigator.of(context).maybePop()),
       ]),
@@ -159,12 +197,13 @@ class FigmaRoomScreen extends StatelessWidget {
 class _HitTarget extends StatelessWidget {
   final dynamic hit;
   final VoidCallback onTap;
-  const _HitTarget({required this.hit, required this.onTap});
+  final String? label;
+  const _HitTarget({required this.hit, required this.onTap, this.label});
   @override
   Widget build(BuildContext context) {
     final m = (hit['m'] as List).map((e) => (e as num).toDouble()).toList();
     return Positioned(left:m[4],top:m[5],width:_number(hit['w']),height:_number(hit['h']),
-      child: Semantics(button:true,label:hit['label'] as String,
+      child: Semantics(button:true,label:label ?? hit['label'] as String,
         child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onTap)));
   }
 }

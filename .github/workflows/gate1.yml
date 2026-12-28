@@ -51,6 +51,7 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run build
+      - run: node tests/inventory-summary.cjs
   mobile:
     runs-on: ubuntu-latest
     steps:

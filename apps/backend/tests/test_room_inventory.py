@@ -75,3 +75,29 @@ def test_inventory_batch_and_availability():
             change_availability(session, room_id, "UNKNOWN", room.version)
         session.rollback()
     engine.dispose()
+
+def test_row_summary_tracks_inventory(monkeypatch):
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    sessions = sessionmaker(bind=engine)
+    with sessions() as session:
+        row = Row(code="A", name="Dãy A")
+        session.add_all([row, Row(code="B", name="Dãy B")])
+        session.flush()
+        session.add_all([
+            Room(row_id=row.id, code="A001", occupancy="OCCUPIED", availability="REPAIR"),
+            Room(row_id=row.id, code="A002", occupancy="EMPTY", availability="READY"),
+            Room(row_id=row.id, code="A003", occupancy="EMPTY", availability="INACTIVE"),
+            Room(row_id=row.id, code="A004", occupancy="RESERVED", availability="READY"),
+        ])
+        session.commit()
+    monkeypatch.setattr(main, "Session", sessions)
+    with TestClient(app) as client:
+        rows = client.get("/api/v1/rows").json()
+        assert rows[0] == {"code": "A", "name": "Dãy A", "room_count": 4,
+                           "occupancy_counts": {"OCCUPIED": 1, "EMPTY": 2, "RESERVED": 1},
+                           "available_count": 1}
+        assert rows[1]["room_count"] == 0
+        assert rows[1]["available_count"] == 0
+        assert sum(rows[1]["occupancy_counts"].values()) == 0
+    engine.dispose()

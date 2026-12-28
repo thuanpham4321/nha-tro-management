@@ -20,11 +20,10 @@ def ready():
 @app.get("/api/v1/rows")
 def rows():
     with Session() as session:
-        result = session.execute(select(Row.code, Row.name, func.count(Room.id)).outerjoin(Room).group_by(Row.id, Row.code, Row.name).order_by(Row.code))
-        return [{"code": code, "name": name, "room_count": count} for code, name, count in result]
+        return list_rows(session)
 
 from typing import Literal
-from .inventory import list_rooms, get_room
+from .inventory import list_rooms, get_room, list_rows
 
 @app.get("/api/v1/rooms")
 def rooms(row: str | None = Query(None, max_length=8),

@@ -7,6 +7,11 @@ import 'package:rental_mobile/main.dart';
 import 'package:rental_mobile/figma_scene.dart';
 
 void main() {
+  test('Row occupancy uses API counts and handles missing data', () {
+    expect(inventoryRowOccupancy({'room_count':4, 'occupancy_counts':{'OCCUPIED':1}}),
+        '1/4 phòng có người');
+    expect(inventoryRowOccupancy({'room_count':4}), 'Chưa có số liệu');
+  });
   testWidgets('Loads rows from inventory API', (tester) async {
     final client = MockClient((request) async {
       expect(request.url.path, endsWith('/rows'));
