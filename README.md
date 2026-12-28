@@ -32,3 +32,7 @@ PRD mô tả what/why; SRS là yêu cầu kiểm thử; BUSINESS_RULES là quy t
 
 ## Phạm vi đã xác nhận
 800 phòng, 8 dãy A–H, 100 phòng/dãy, phòng không nội thất, gia đình vận hành, không app cho khách thuê, Web + Mobile; thu tiền trọ, điện, nước, rác, mua hàng thiếu tại quán; chuyển sổ giấy sang số, có ảnh minh chứng, đối chiếu, dễ dùng cho người lớn tuổi. Mọi đơn giá, ngày thu, phương thức tính nước/rác, quy định cọc và quy trình quán còn phải xác nhận.
+
+## Gate 1 đang phát triển
+
+Xem [GATE_1_RUN.md](GATE_1_RUN.md) để chạy Web, API, PostgreSQL và chuẩn bị Mobile. Gate 1 còn các hạng mục chưa hoàn thành được ghi trong tài liệu này.

@@ -1,0 +1,71 @@
+name: Gate 1 checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rental
+          POSTGRES_PASSWORD: local_demo
+          POSTGRES_DB: rental
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rental"
+          --health-interval 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/backend
+    env:
+      DATABASE_URL: postgresql+psycopg://rental:local_demo@localhost:5432/rental
+      APP_ENV: test
+      TEST_POSTGRES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - run: python -m app.seed
+      - run: python -m app.seed
+      - run: pytest -q
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.3"
+      - name: Generate platform runners in temporary project
+        run: |
+          flutter create --platforms=android,ios --project-name rental_mobile "$RUNNER_TEMP/rental_mobile"
+          cp apps/mobile/pubspec.yaml "$RUNNER_TEMP/rental_mobile/pubspec.yaml"
+          cp -R apps/mobile/lib/. "$RUNNER_TEMP/rental_mobile/lib/"
+          rm -f "$RUNNER_TEMP/rental_mobile/test/widget_test.dart"
+          cp -R apps/mobile/test/. "$RUNNER_TEMP/rental_mobile/test/"
+      - name: Analyze and test
+        working-directory: ${{ runner.temp }}/rental_mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
