@@ -135,8 +135,8 @@ class FigmaPainter extends CustomPainter {
         final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
         painter.paint(canvas, Offset(x,575.615 - baseline));
       }
-      drawLabel('Dãy A',32,const Color(0xff4e545c),FontWeight.normal);
-      drawLabel(inventoryRowOccupancy(liveRow),181,const Color(0xff17191c),FontWeight.w600, right:true);
+      drawLabel('Dãy A thiếu',32,const Color(0xff4e545c),FontWeight.normal);
+      drawLabel('Chưa có dữ liệu',181,const Color(0xff17191c),FontWeight.w600, right:true);
     }
   }
   @override
@@ -152,8 +152,8 @@ class FigmaRoomScreen extends StatelessWidget {
   String _rowLabel(String code) {
     final row = rows?.where((r) => r['code'] == code).firstOrNull;
     final counts = row?['occupancy_counts'] as Map?;
-    return counts == null ? 'Dãy $code' : 'Dãy $code, ${row!['room_count']} phòng, '
-      '${counts['OCCUPIED']} có người, ${counts['EMPTY']} phòng trống';
+    return counts == null ? 'Dãy $code' : 'Dãy $code, ${inventoryRowOccupancy(row!)}, '
+      '${counts['EMPTY']} phòng trống';
   }
 
   Widget buildScene(BuildContext context, FigmaAssets loaded) {

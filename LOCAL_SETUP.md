@@ -73,5 +73,5 @@ curl -fsS http://localhost:8000/api/v1/rows
 ```
 
 Mở http://localhost:3000 để xem tổng quan từ API. Trong Mobile, vào Phòng trọ
-để xem số phòng có người của dãy A. Các số liệu tài chính trên frame chưa
+để mở sơ đồ dãy A. Nhãn hỗ trợ đọc màn hình cung cấp số phòng theo API. Các số liệu tài chính trên frame chưa
 tích hợp vẫn là mẫu thiết kế, chưa dùng để đối soát.

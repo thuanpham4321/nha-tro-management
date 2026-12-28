@@ -27,7 +27,7 @@ Nguồn kiểm kê là nhánh feature hiện tại. Trạng thái phản ánh co
 ## Slice đọc tổng hợp dãy
 
 - FR-02, BR-01, UF04, TC02/TC03/TC36. API GET /rows trả số phòng theo trạng thái thuê và số phòng EMPTY + READY. Tổng đếm lấy từ database, gồm cả dãy chưa có phòng.
-- Web W01 hiển thị tổng số dãy, phòng có người và phòng trống từ API. Mobile A03 hiển thị số phòng có người của dãy A từ API và cung cấp nhãn hỗ trợ trình đọc màn hình.
+- Web W01 hiển thị tổng số dãy, phòng có người và phòng trống từ API. Mobile A03 cung cấp nhãn số phòng theo API cho trình đọc màn hình. Ô tiền trọ còn thiếu chưa có nguồn dữ liệu nên hiển thị chưa có dữ liệu khi chạy thực.
 - Không cần migration mới vì chỉ tổng hợp các cột hiện có. Không thay đổi quy tắc trạng thái.
 - Các trường tài chính và trạng thái phòng trong W05/A04 vẫn chưa được nối đầy đủ với dữ liệu nghiệp vụ. Luồng các dãy ngoài A, tìm kiếm tên/điện thoại, QR, lọc UI và trạng thái lỗi còn thiếu. Slice này chưa được nghiệm thu trọn vẹn.
 - Chỉ dùng dữ liệu demo. Authentication và RBAC vẫn BLOCKED. Không mở luồng ghi quản trị để thay thế. Gate 1 và Gate 2 chưa hoàn thành.
