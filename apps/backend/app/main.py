@@ -23,15 +23,26 @@ def rows():
         result = session.execute(select(Row.code, Row.name, func.count(Room.id)).outerjoin(Room).group_by(Row.id, Row.code, Row.name).order_by(Row.code))
         return [{"code": code, "name": name, "room_count": count} for code, name, count in result]
 
+from typing import Literal
+from .inventory import list_rooms, get_room
+
 @app.get("/api/v1/rooms")
-def rooms(row: str | None = None, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+def rooms(row: str | None = Query(None, max_length=8),
+          q: str | None = Query(None, max_length=80),
+          occupancy: Literal["EMPTY", "RESERVED", "OCCUPIED"] | None = None,
+          availability: Literal["READY", "REPAIR", "INACTIVE"] | None = None,
+          page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
     with Session() as session:
-        query = select(Room)
-        if row:
-            query = query.join(Row).where(Row.code == row)
-        total = session.scalar(select(func.count()).select_from(query.subquery()))
-        items = session.scalars(query.order_by(Room.code).offset((page-1)*page_size).limit(page_size))
-        return {"items": [{"code": r.code, "occupancy": r.occupancy, "availability": r.availability} for r in items], "total": total, "page": page, "page_size": page_size}
+        return list_rooms(session, row=row, q=q, occupancy=occupancy,
+                          availability=availability, page=page, page_size=page_size)
+
+@app.get("/api/v1/rooms/{room_id}")
+def room_detail(room_id: int):
+    with Session() as session:
+        room = get_room(session, room_id)
+        if room is None:
+            raise HTTPException(404, "Room not found")
+        return room
 
 from .meter_photo_api import router as meter_photo_router
 app.include_router(meter_photo_router)
