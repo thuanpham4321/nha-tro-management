@@ -50,7 +50,8 @@ class RoomInventoryPage extends StatefulWidget {
   final http.Client client;
   final List<Map<String,dynamic>> rows;
   final RoomFilters initial;
-  const RoomInventoryPage({super.key,required this.client,required this.rows,required this.initial});
+  final FigmaAssets? assets;
+  const RoomInventoryPage({super.key,required this.client,required this.rows,required this.initial,this.assets});
   @override
   State<RoomInventoryPage> createState()=>_RoomInventoryPageState();
 }
@@ -117,7 +118,7 @@ class _RoomInventoryPageState extends State<RoomInventoryPage> {
       TextButton(onPressed:()=>reload(next:RoomFilters(row:filters.row)),child:const Text('Xóa bộ lọc')),
     ]))); }
     final current=rooms.where((r)=>r['code']==selected).firstOrNull ?? rooms.first;
-    return FigmaRoomScreen(name:'A04',rooms:rooms,overview:all,slotIndices:slots,rowCode:filters.row,selected:current['code'] as String,
+    return FigmaRoomScreen(name:'A04',assets:widget.assets,rooms:rooms,overview:all,slotIndices:slots,rowCode:filters.row,selected:current['code'] as String,
       onSelect:(code)=>setState(()=>selected=code),onSearch:search,
       onOverview:(index) { if(index<all.length) { setState(() {page=(schematic ? (index%50)~/4 : index~/pageSize)+1; selected=all[index]['code'] as String;}); } },
       canPrevious:page>1,canNext:page*pageSize<(result['total'] as int),
