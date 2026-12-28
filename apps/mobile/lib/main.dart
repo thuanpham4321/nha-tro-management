@@ -91,7 +91,9 @@ class _RowsPageState extends State<RowsPage> {
   Future<List<dynamic>> loadRows() async {
     const base = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000/api/v1');
     final response = await http.get(Uri.parse('$base/rows')).timeout(const Duration(seconds: 10));
-    if (response.statusCode != 200) throw Exception('API unavailable');
+    if (response.statusCode != 200) {
+      throw Exception('API unavailable');
+    }
     return jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
   }
   @override
@@ -100,13 +102,17 @@ class _RowsPageState extends State<RowsPage> {
     body: FutureBuilder<List<dynamic>>(
       future: rows,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('Chưa kết nối được hệ thống'),
           TextButton(onPressed: () => setState(() => rows = loadRows()), child: const Text('Thử lại')),
         ]));
         final items = snapshot.data ?? [];
-        if (items.isEmpty) return const Center(child: Text('Chưa có dãy phòng'));
+        if (items.isEmpty) {
+          return const Center(child: Text('Chưa có dãy phòng'));
+        }
         return ListView(children: [
           for (final row in items)
             Card(child: ListTile(title: Text(row['name'] as String), subtitle: Text("${row['room_count']} phòng"))),
