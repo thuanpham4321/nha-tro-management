@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'meter_photo_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -65,7 +66,7 @@ class HomePage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: available ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RowsPage())) : null,
+                    onTap: available ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RowsPage())) : index == 2 ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MeterPhotoPage())) : null,
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(action.$1),
                       const SizedBox(height: 6),

@@ -32,3 +32,6 @@ def rooms(row: str | None = None, page: int = Query(1, ge=1), page_size: int = Q
         total = session.scalar(select(func.count()).select_from(query.subquery()))
         items = session.scalars(query.order_by(Room.code).offset((page-1)*page_size).limit(page_size))
         return {"items": [{"code": r.code, "occupancy": r.occupancy, "availability": r.availability} for r in items], "total": total, "page": page, "page_size": page_size}
+
+from .meter_photo_api import router as meter_photo_router
+app.include_router(meter_photo_router)
