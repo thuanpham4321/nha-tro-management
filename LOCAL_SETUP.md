@@ -22,15 +22,15 @@ docker compose ps
 docker compose logs init
 ```
 
-Service init tạo bucket, chạy migration và seed 8 dãy A–H với 800 phòng. Chờ init kết thúc với mã 0 và backend báo healthy.
+Compose dùng Adobe S3Mock cho lưu trữ demo tương thích một phần API S3. Service init tạo bucket, chạy migration và seed 8 dãy A–H với 800 phòng. Chờ init kết thúc với mã 0 và backend báo healthy.
 
 ## Địa chỉ
 
 - Web http://localhost:3000
 - Backend API http://localhost:8000/docs
 - Health http://localhost:8000/api/v1/ready
-- MinIO Console http://localhost:9001
-- S3 endpoint http://localhost:9000
+- S3Mock không có console web
+- S3 endpoint http://localhost:9090
 
 Các giá trị trong `.env.example` dành cho demo local. Chỉ sử dụng dữ liệu giả.
 
@@ -52,11 +52,11 @@ docker compose down
 docker compose up -d
 ```
 
-Volume PostgreSQL và MinIO được giữ lại khi dừng. Khi thay source, chạy `docker compose up --build -d`.
+Volume PostgreSQL và S3Mock được giữ lại khi dừng. Khi thay source, chạy `docker compose up --build -d`.
 
 ## Khi gặp lỗi
 
-- Cổng 3000, 8000, 9000, 9001 hoặc 5432 đã có ứng dụng dùng thì kiểm tra bằng `docker compose ps` và xem log.
+- Cổng 3000, 8000, 9090 hoặc 5432 đã có ứng dụng dùng thì kiểm tra bằng `docker compose ps` và xem log.
 - Xem `docker compose logs init` nếu backend chưa khởi động.
 - Xem `docker compose logs db storage backend web` để tìm lỗi kết nối hoặc build.
 - Nếu thay giá trị trong .env sau khi PostgreSQL đã có dữ liệu, tài khoản trong volume vẫn giữ giá trị lúc tạo. Khôi phục cấu hình local tương ứng trước khi chạy lại.
