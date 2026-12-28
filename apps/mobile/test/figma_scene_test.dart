@@ -54,7 +54,7 @@ void main() {
     final boundary=GlobalKey();
     await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner:false,home:RepaintBoundary(key:boundary,
       child:FigmaRoomScreen(name:'A04',assets:assets,rooms:rooms.take(8).toList(),overview:rooms,
-        rowCode:'A',selected:'A002',onSelect:(code)=>selected=code))));
+        rowCode:'A',selected:'A002',onSelect:(code)=>selected=code,onSearch:() {}))));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(56,341));
     expect(selected,'A001');
