@@ -27,6 +27,9 @@ class HomePage extends StatelessWidget {
   const HomePage({super.key});
   @override
   Widget build(BuildContext context) {
+    final today = DateTime.now();
+    const weekdays = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+    final dateLabel = '${weekdays[today.weekday - 1]}, ${today.day}/${today.month}/${today.year}';
     final actions = <(IconData, String)>[
       (Icons.storefront_outlined, 'Ghi nợ tiền quán'),
       (Icons.account_balance_wallet_outlined, 'Thu tiền trọ'),
@@ -40,6 +43,7 @@ class HomePage extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Nhà trọ gia đình', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          Text(dateLabel, style: const TextStyle(fontSize: 16)),
           const SizedBox(height: 12),
           Expanded(child: ListView(children: [
             Container(
@@ -50,8 +54,8 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 12),
             GridView.builder(
               shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, mainAxisExtent: 96, crossAxisSpacing: 10, mainAxisSpacing: 10),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2, mainAxisExtent: 96 * MediaQuery.textScalerOf(context).scale(16) / 16, crossAxisSpacing: 10, mainAxisSpacing: 10),
               itemCount: actions.length,
               itemBuilder: (context, index) {
                 final action = actions[index];
@@ -79,8 +83,21 @@ class HomePage extends StatelessWidget {
         ]),
       )),
       bottomNavigationBar: SafeArea(child: Row(children: [
-        Expanded(child: TextButton(onPressed: () {}, child: const Text('Trang chủ'))),
-        Expanded(child: TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RowsPage())), child: const Text('Phòng trọ'))),
+        const Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.home_outlined), Text('Trang chủ'),
+        ])),
+        Expanded(child: TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RowsPage())),
+          child: const Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.meeting_room_outlined), Text('Phòng trọ'),
+          ]),
+        )),
+        const Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.history, color: Colors.grey), Text('Lịch sử'),
+        ])),
+        const Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.person_outline, color: Colors.grey), Text('Tài khoản'),
+        ])),
       ])),
     );
   }
