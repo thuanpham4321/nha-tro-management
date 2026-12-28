@@ -259,8 +259,10 @@ class FigmaRoomScreen extends StatelessWidget {
           Positioned(left:202,top:684,width:175,height:58,child:Semantics(button:true,label:'Tìm phòng',
             child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onSearch))),
         if (name == 'A04' && rooms != null) ...[
-          Positioned(left:150,top:50,width:80,height:52,child:IconButton(
-            tooltip:'Tìm và lọc phòng',onPressed:onSearch,icon:const Icon(Icons.filter_alt_outlined))),
+          Positioned(left:150,top:50,width:80,height:52,child:TextButton(
+            style:TextButton.styleFrom(backgroundColor:Colors.white,foregroundColor:const Color(0xff17191c),
+              shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),
+            onPressed:onSearch,child:const Text('Lọc',style:TextStyle(fontFamily:'BeVietnamPro',fontSize:18,fontWeight:FontWeight.w600)))),
           Positioned(left:16,top:415,width:175,height:58,child:Semantics(button:true,label:'Phòng trước',
             child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:canPrevious ? onPrevious : null))),
           Positioned(left:202,top:415,width:175,height:58,child:Semantics(button:true,label:'Phòng sau',

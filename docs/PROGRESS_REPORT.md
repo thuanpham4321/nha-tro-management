@@ -37,5 +37,5 @@ Nguồn kiểm kê là nhánh feature hiện tại. Trạng thái phản ánh co
 
 - W05/A04 lấy danh sách, trạng thái thuê và khả dụng từ API demo. Có tra mã, chọn dãy, lọc độc lập, chọn phòng, chuyển trang và sơ đồ thu nhỏ. Web dùng biểu mẫu lọc, Mobile dùng hộp thoại và nút lọc.
 - Không thay đổi schema hoặc migration. GET /rooms dùng hợp đồng hiện có. Số liệu tài chính và hồ sơ thuê chưa có nguồn sẽ không được coi là dữ liệu thực.
-- CI bổ sung kiểm thử Web và Flutter, cùng ảnh render từ dữ liệu demo. Xác nhận thị giác Figma vẫn BLOCKED do phiên MCP không có quyền đọc file. Bộ lọc và state mới cần đối chiếu khi quyền được cấp.
+- CI bổ sung kiểm thử Web và Flutter, cùng ảnh render từ dữ liệu demo. Đã xem ảnh CI W05/A04 và sửa lỗi font của Flutter test. Font động dùng Be Vietnam Pro theo metadata thiết kế. Xác nhận thị giác Figma vẫn BLOCKED do phiên MCP không có quyền đọc file. Bộ lọc và state mới cần đối chiếu khi quyền được cấp.
 - Còn thiếu tìm tên/điện thoại, QR, hồ sơ và lịch sử khách, các luồng ghi quản trị. Authentication/RBAC và Gate 1 vẫn BLOCKED. Chưa nghiệm thu Gate 2.
