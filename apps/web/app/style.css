@@ -16,3 +16,7 @@
 .figma-scene figcaption{font-size:12px;color:#555b63;padding:6px 12px}
 .figma-hit:focus-visible rect{stroke:#111;stroke-width:3;fill:rgba(205,241,77,.12)}
 .figma-hit{cursor:pointer}
+.inventory-tools,.inventory-pages{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:12px 20px;background:#fff}
+.inventory-tools label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.inventory-tools input,.inventory-tools select{padding:8px 10px;border:1px solid #aaa;border-radius:10px;font:inherit}
+.inventory-pages{align-items:center}

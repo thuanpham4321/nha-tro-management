@@ -7,7 +7,7 @@ Mỗi slice cần yêu cầu và ca kiểm thử tương ứng trong SRS, BUSINE
 | G0 | Khảo sát, quyết định D01–24 | Có xác nhận PO cho các quyết định ảnh hưởng slice, ghi ADR khi có mâu thuẫn. |
 | G1 | Nền tảng local, migration, seed, CI | TC01–04/39/43, 8 dãy × 100 mã duy nhất, migration mới và nâng cấp, bằng chứng CI. Đăng nhập và RBAC BLOCKED, chưa nghiệm thu gate. |
 | G2 | Tổng hợp dãy và đọc phòng, đang làm | Tổng theo trạng thái khớp DB; EMPTY và READY tính riêng. Test dãy rỗng, trạng thái độc lập, dữ liệu demo. |
-| G2 | Tìm kiếm, lọc, phân trang và chi tiết | TC02/03/06/36, tổng bộ lọc khớp API, màn hình theo Figma được xác minh, lỗi và thử lại. Tên/điện thoại phụ thuộc hồ sơ khách. |
+| G2 | Tìm kiếm, lọc, phân trang và chi tiết, đã triển khai phần đọc | TC02/03/06/36, tổng bộ lọc khớp API, màn hình theo Figma được xác minh, lỗi và thử lại. Tên/điện thoại phụ thuộc hồ sơ khách. |
 | G2 | Quản lý dãy/phòng, QR, danh sách thay thế | Xem trước trùng mã, kiểm tra phiên bản, không xóa phòng tham chiếu. Phụ thuộc quyền đã nghiệm thu. |
 | G2 | Hồ sơ khách, cư trú và lịch sử | FR03, TC04–06, cảnh báo trùng không tự gộp, khách cũ còn lịch sử. |
 | G3 | Giá, kỳ, giữ phòng, hợp đồng và cọc | FR04/06, TC07–12/24–26/32, chốt D05–07/10 trước tính tiền; không overlap và không thu cọc hai lần. |
@@ -29,3 +29,11 @@ Mỗi slice cần yêu cầu và ca kiểm thử tương ứng trong SRS, BUSINE
 - Figma chính thức là [Onboarding](https://www.figma.com/design/BNA9RsSghgHHMaKXZgmOPX/Onboarding?node-id=154-262). Xác minh từng frame trước khi phát triển. State chưa có thiết kế cần PO duyệt.
 - D05–24 còn quyết định chờ xác nhận trong DECISIONS. Không dùng giá demo cho giao dịch thật.
 - Không coi kết quả CI là UAT. Không merge, triển khai production hoặc nhập dữ liệu thật.
+
+
+## Checkpoint tra cứu phòng
+
+- Đã nối mã phòng, dãy, trạng thái thuê và khả dụng với GET /rooms trên W05/A04. Có chọn phòng, sơ đồ thu nhỏ, trang trước/sau, trạng thái rỗng và thử lại.
+- Kiểm tra TC02/03/06/36 cho phần đọc. TC06 đầy đủ còn phụ thuộc hồ sơ thuê và lịch sử. QR và luồng ghi chờ các phụ thuộc Gate 1.
+- Figma MCP không truy cập được file chính thức trong phiên này. Chưa nghiệm thu giao diện bộ lọc, trạng thái mới và bố cục theo từng dãy. Cần cấp quyền đọc rồi đối chiếu W05/A04 và các state liên quan.
+- Tìm tên và số điện thoại chờ FR-03. Hồ sơ khách, lịch sử và các thao tác quản trị tiếp tục BLOCKED theo phụ thuộc hiện hành.

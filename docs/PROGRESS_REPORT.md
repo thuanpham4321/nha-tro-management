@@ -31,3 +31,11 @@ Nguồn kiểm kê là nhánh feature hiện tại. Trạng thái phản ánh co
 - Không cần migration mới vì chỉ tổng hợp các cột hiện có. Không thay đổi quy tắc trạng thái.
 - Các trường tài chính và trạng thái phòng trong W05/A04 vẫn chưa được nối đầy đủ với dữ liệu nghiệp vụ. Luồng các dãy ngoài A, tìm kiếm tên/điện thoại, QR, lọc UI và trạng thái lỗi còn thiếu. Slice này chưa được nghiệm thu trọn vẹn.
 - Chỉ dùng dữ liệu demo. Authentication và RBAC vẫn BLOCKED. Không mở luồng ghi quản trị để thay thế. Gate 1 và Gate 2 chưa hoàn thành.
+
+
+## Checkpoint tra cứu phòng
+
+- W05/A04 lấy danh sách, trạng thái thuê và khả dụng từ API demo. Có tra mã, chọn dãy, lọc độc lập, chọn phòng, chuyển trang và sơ đồ thu nhỏ. Web dùng biểu mẫu lọc, Mobile dùng hộp thoại và nút lọc.
+- Không thay đổi schema hoặc migration. GET /rooms dùng hợp đồng hiện có. Số liệu tài chính và hồ sơ thuê chưa có nguồn sẽ không được coi là dữ liệu thực.
+- CI bổ sung kiểm thử Web và Flutter, cùng ảnh render từ dữ liệu demo. Xác nhận thị giác Figma vẫn BLOCKED do phiên MCP không có quyền đọc file. Bộ lọc và state mới cần đối chiếu khi quyền được cấp.
+- Còn thiếu tìm tên/điện thoại, QR, hồ sơ và lịch sử khách, các luồng ghi quản trị. Authentication/RBAC và Gate 1 vẫn BLOCKED. Chưa nghiệm thu Gate 2.

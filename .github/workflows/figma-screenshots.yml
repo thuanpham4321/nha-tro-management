@@ -20,9 +20,10 @@ jobs:
           npm install
           npm install --no-save playwright@1.52.0
           npx playwright install --with-deps chromium
-          npm run dev -- --hostname 127.0.0.1 > /tmp/next.log 2>&1 &
+          API_URL=http://127.0.0.1:18080/api/v1 npm run dev -- --hostname 127.0.0.1 > /tmp/next.log 2>&1 &
           for attempt in $(seq 1 60); do curl -fsS http://127.0.0.1:3000 > /dev/null && break; sleep 2; done
           node ../../tools/figma/capture-web.cjs
+          node ../../tools/figma/capture-inventory.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: figma-web-renders

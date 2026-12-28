@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'meter_photo_page.dart';
 import 'figma_scene.dart';
+import 'room_inventory_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -146,7 +147,17 @@ class _RowsPageState extends ConsumerState<RowsPage> {
         if (items.isEmpty) {
           return const Center(child: Text('Chưa có dãy phòng'));
         }
-        return FigmaRoomScreen(name:'A03', rows: items.cast<Map<String, dynamic>>());
+        final rowList=items.cast<Map<String,dynamic>>();
+        void open(RoomFilters filters) {
+          Navigator.of(context).push(MaterialPageRoute(builder:(_)=>RoomInventoryPage(
+            client:ref.read(inventoryClientProvider),rows:rowList,initial:filters)));
+        }
+        return FigmaRoomScreen(name:'A03',rows:rowList,
+          onOpenRow:(code)=>open(RoomFilters(row:code)),
+          onSearch:() async {
+            final filters=await showRoomFilters(context,rowList,RoomFilters(row:rowList.first['code'] as String));
+            if(context.mounted && filters!=null) open(filters);
+          });
       },
     ),
   );

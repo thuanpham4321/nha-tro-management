@@ -75,3 +75,14 @@ curl -fsS http://localhost:8000/api/v1/rows
 Mở http://localhost:3000 để xem tổng quan từ API. Trong Mobile, vào Phòng trọ
 để mở sơ đồ dãy A. Nhãn hỗ trợ đọc màn hình cung cấp số phòng theo API. Các số liệu tài chính trên frame chưa
 tích hợp vẫn là mẫu thiết kế, chưa dùng để đối soát.
+
+
+## Thử tra cứu phòng
+
+Mở Web, chọn một dãy trên sơ đồ. Nhập mã hoặc chọn trạng thái thuê và
+khả dụng, sau đó bấm Lọc phòng. Chọn ô phòng hoặc ô trong sơ đồ thu nhỏ
+để xem trạng thái. Có thể xóa bộ lọc và chuyển trang.
+
+Trên Mobile, mở Phòng trọ, chọn dãy hoặc Tìm phòng. Dùng nút lọc trên
+màn hình dãy để đổi điều kiện. Dùng Phòng trước và Phòng sau để chuyển
+trang. Chỉ dùng dữ liệu demo. Chưa có hồ sơ thuê và công nợ thực.

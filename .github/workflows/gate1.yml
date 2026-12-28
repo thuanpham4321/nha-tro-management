@@ -52,6 +52,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: node tests/inventory-summary.cjs
+      - run: node tests/room-inventory.cjs
   mobile:
     runs-on: ubuntu-latest
     steps:

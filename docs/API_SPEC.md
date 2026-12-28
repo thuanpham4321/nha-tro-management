@@ -190,3 +190,11 @@ occupancy_counts gồm OCCUPIED, EMPTY, RESERVED và available_count.
 available_count chỉ đếm phòng đồng thời EMPTY và READY. Dãy không có phòng
 trả các bộ đếm bằng 0. Các trường là tổng hợp từ database, không cần migration.
 Đây là API demo local hiện tại. Phạm vi quyền theo dãy vẫn BLOCKED cùng Gate 1.
+
+
+### Tra cứu phòng trên Web và Mobile
+
+GET /api/v1/rooms nhận row, q (một phần mã phòng), occupancy, availability,
+page và page_size tối đa 100. occupancy và availability độc lập. Kết quả
+có items, total, page, page_size và filter_summary. Lọc tên hoặc điện thoại
+chưa có vì chưa triển khai hồ sơ thuê. Không suy ra công nợ từ trạng thái phòng.

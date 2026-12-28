@@ -9,7 +9,8 @@ import 'package:flutter/services.dart';
 class FigmaAssets {
   final Map<String, dynamic> scenes;
   final Map<String, ui.Image> images;
-  FigmaAssets(this.scenes, this.images);
+  final Map<String, dynamic> tiles;
+  FigmaAssets(this.scenes, this.images, [this.tiles = const {}]);
   static Future<FigmaAssets>? _cached;
   static Future<FigmaAssets> load() => _cached ??= _load();
   static Future<FigmaAssets> _load() async {
@@ -26,7 +27,8 @@ class FigmaAssets {
         codec.dispose();
       }
     }
-    return FigmaAssets(scenes, images);
+    final tiles = jsonDecode(await rootBundle.loadString('assets/figma/room-tiles.json')) as Map<String, dynamic>;
+    return FigmaAssets(scenes, images, tiles);
   }
 }
 
@@ -64,17 +66,114 @@ String inventoryRowOccupancy(Map<String, dynamic> row) {
   return "${counts['OCCUPIED']}/${row['room_count']} phòng có người";
 }
 
+String roomDescription(Map<String,dynamic> room) {
+  final occupancy=switch(room['occupancy']) {'EMPTY'=>'Trống','RESERVED'=>'Đã giữ','OCCUPIED'=>'Có người',_=>'Chưa rõ'};
+  final availability=switch(room['availability']) {'READY'=>'Sẵn sàng','REPAIR'=>'Đang sửa','INACTIVE'=>'Ngừng dùng',_=>'Chưa rõ'};
+  return '$occupancy · $availability';
+}
+
+String roomStatus(Map<String,dynamic> room) {
+  if (room['availability']=='REPAIR') return 'Đang sửa';
+  if (room['availability']=='INACTIVE') return 'Ngừng dùng';
+  return switch(room['occupancy']) {'EMPTY'=>'Trống','RESERVED'=>'Đã giữ',_=>'Có người'};
+}
+
 class FigmaPainter extends CustomPainter {
   final Map<String, dynamic> scene;
   final Map<String, ui.Image> images;
   final List<Map<String, dynamic>>? rows;
   final String? name;
-  FigmaPainter(this.scene, this.images, {this.rows, this.name});
+  final Map<String, dynamic>? tiles;
+  final List<Map<String, dynamic>>? rooms;
+  final String? selected;
+  final String? rowCode;
+  final List<Map<String,dynamic>>? overview;
+  final List<int>? slotIndices;
+  FigmaPainter(this.scene, this.images, {this.rows, this.name, this.tiles, this.rooms, this.selected, this.rowCode, this.overview, this.slotIndices});
   @override
   void paint(Canvas canvas, Size size) {
     final liveRow = name == 'A03' ? rows?.where((r) => r['code'] == 'A').firstOrNull : null;
-    for (final item in scene['items'] as List) {
+    final slots = (tiles?['slots'] as List?) ?? const [];
+    final removed = <int>{for (final slot in slots) ...((slot['indices'] as List).cast<int>()),
+      ...((tiles?['overviewIndices'] as List?)?.cast<int>() ?? const <int>[])};
+    final items = scene['items'] as List;
+    final dynamicTiles = rooms != null && tiles != null;
+    for (var i=0; i<items.length; i++) {
+      final item = items[i];
+      if (dynamicTiles && removed.contains(i)) continue;
       if (liveRow != null && (item['text'] == 'Dãy A thiếu' || item['text'] == '18 trong 98 phòng')) continue;
+      if (dynamicTiles && _replaceText(canvas,item,slots)) continue;
+      _paintItem(canvas,item);
+    }
+    if (dynamicTiles) {
+      final cells=(tiles!['overviewCells'] as List?)?.cast<int>() ?? const <int>[];
+      for (var i=0; i<cells.length && i<(overview?.length ?? 0); i++) {
+        final item=items[cells[i]];
+        _paintItem(canvas,item,overrideColor:overview![i]['code']==selected ? const Color(0xffc4f135) : const Color(0xffc9cdd3));
+      }
+      for (var i=0; i<slots.length && i<rooms!.length; i++) {
+        final slot=slots[slotIndices?[i] ?? i], room=rooms![i];
+        final kind=room['code']==selected ? 'selected' : room['occupancy']=='EMPTY' && room['availability']=='READY' ? 'empty' : 'neutral';
+        final template=slots.firstWhere((s)=>s['code']==tiles!['templates'][kind]);
+        canvas.save();
+        canvas.translate(_number(slot['x'])-_number(template['x']),_number(slot['y'])-_number(template['y']));
+        for (final index in template['indices'] as List) {
+          final item=items[index as int];
+          if (item['text']==null) _paintItem(canvas,item);
+        }
+        canvas.restore();
+        final label=template['codeLabel'];
+        _label(canvas,room['code'] as String,_number(slot['x'])+_number(label['x']),_number(slot['y'])+_number(label['y']),
+          _number(label['size']),_color(label['color']),FontWeight.w600);
+        final status=tiles!['statusLabel'];
+        _label(canvas,roomStatus(room),_number(slot['x'])+_number(slot['w'])/2,_number(slot['y'])+_number(status['y']),
+          _number(status['size']),const Color(0xff343a40),FontWeight.w600,center:true);
+      }
+    }
+    if (liveRow != null) {
+      void drawLabel(String text, double x, Color color, FontWeight weight, {bool right = false}) {
+        final painter = TextPainter(
+          text: TextSpan(text:text, style:TextStyle(fontSize:18, color:color, fontWeight:weight)),
+          textDirection: TextDirection.ltr, textAlign:right ? TextAlign.right : TextAlign.left,
+        )..layout(maxWidth:180);
+        final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+        painter.paint(canvas, Offset(x,575.615 - baseline));
+      }
+      drawLabel('Dãy A thiếu',32,const Color(0xff4e545c),FontWeight.normal);
+      drawLabel('Chưa có dữ liệu',181,const Color(0xff17191c),FontWeight.w600, right:true);
+    }
+  }
+  void _label(Canvas canvas,String text,double x,double baseline,double size,Color color,FontWeight weight,{bool center=false}) {
+    final painter=TextPainter(text:TextSpan(text:text,style:TextStyle(fontSize:size,color:color,fontWeight:weight)),
+      textDirection:TextDirection.ltr)..layout();
+    painter.paint(canvas,Offset(center ? x-painter.width/2 : x,baseline-painter.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
+  }
+
+  bool _replaceText(Canvas canvas,dynamic item,List slots) {
+    final text=item['text'] as String?;
+    if (text==null) return false;
+    final selectedRoom=rooms!.where((r)=>r['code']==selected).firstOrNull;
+    final replacements=<String,String>{
+      'Dãy A':'Dãy ${rowCode ?? ''}',
+      'Nguyễn Văn An':'Chưa có hồ sơ thuê',
+      'Còn thiếu 2.280.000 đ':selectedRoom==null ? 'Chưa chọn phòng' : roomDescription(selectedRoom),
+      'Mở phòng A012':selectedRoom==null ? 'Chưa chọn phòng' : 'Mở phòng ${selectedRoom['code']}',
+    };
+    final badge=text=='A012' && _number(item['m'][5])>500;
+    final value=badge ? (selected ?? '—') : replacements[text];
+    if (value==null) return false;
+    // Each outlined glyph carries the same source text. Paint once at the first glyph.
+    final first=(scene['items'] as List).firstWhere((i)=>i['text']==text && (!badge || _number(i['m'][5])>500));
+    if (identical(first,item)) {
+      final m=item['m'] as List;
+      _label(canvas,value,_number(m[4]),_number(m[5]),_number(m[0]).abs(),_color(item['color']),FontWeight.w600);
+    }
+    return true;
+  }
+
+  @override
+  bool shouldRepaint(covariant FigmaPainter oldDelegate) => oldDelegate.scene != scene || oldDelegate.images != images || oldDelegate.rows != rows || oldDelegate.name != name || oldDelegate.rooms != rooms || oldDelegate.selected != selected || oldDelegate.rowCode != rowCode || oldDelegate.overview != overview || oldDelegate.slotIndices != slotIndices;
+  void _paintItem(Canvas canvas,dynamic item,{Color? overrideColor}) {
       canvas.save();
       for (final clip in item['clips'] as List) {
         canvas.clipPath(_box(clip).transform(_matrix(clip['m'])));
@@ -120,34 +219,27 @@ class FigmaPainter extends CustomPainter {
           canvas.drawPath(shape, Paint()..color = _color(shadow['color'])..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, math.max(0.01,_number(shadow['blur']) / 2)));
           canvas.restore();
         }
-        paint.color = _color(item['color']);
+        paint.color = overrideColor ?? _color(item['color']);
         canvas.drawPath(shape,paint);
       }
       if (opacity < 1) canvas.restore();
       canvas.restore();
-    }
-    if (liveRow != null) {
-      void drawLabel(String text, double x, Color color, FontWeight weight, {bool right = false}) {
-        final painter = TextPainter(
-          text: TextSpan(text:text, style:TextStyle(fontSize:18, color:color, fontWeight:weight)),
-          textDirection: TextDirection.ltr, textAlign:right ? TextAlign.right : TextAlign.left,
-        )..layout(maxWidth:180);
-        final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-        painter.paint(canvas, Offset(x,575.615 - baseline));
-      }
-      drawLabel('Dãy A thiếu',32,const Color(0xff4e545c),FontWeight.normal);
-      drawLabel('Chưa có dữ liệu',181,const Color(0xff17191c),FontWeight.w600, right:true);
-    }
   }
-  @override
-  bool shouldRepaint(covariant FigmaPainter oldDelegate) => oldDelegate.scene != scene || oldDelegate.images != images || oldDelegate.rows != rows || oldDelegate.name != name;
 }
 
 class FigmaRoomScreen extends StatelessWidget {
   final String name;
   final FigmaAssets? assets;
   final List<Map<String, dynamic>>? rows;
-  const FigmaRoomScreen({super.key, required this.name, this.assets, this.rows});
+  final List<Map<String,dynamic>>? rooms, overview;
+  final List<int>? slotIndices;
+  final String? selected, rowCode;
+  final ValueChanged<String>? onOpenRow, onSelect;
+  final ValueChanged<int>? onOverview;
+  final VoidCallback? onSearch, onPrevious, onNext, onDetail;
+  final bool canPrevious, canNext;
+  const FigmaRoomScreen({super.key, required this.name, this.assets, this.rows, this.rooms, this.overview, this.slotIndices, this.selected, this.rowCode, this.onOpenRow, this.onSelect,
+    this.onSearch, this.onOverview, this.onPrevious, this.onNext, this.onDetail, this.canPrevious=false, this.canNext=false});
 
   String _rowLabel(String code) {
     final row = rows?.where((r) => r['code'] == code).firstOrNull;
@@ -161,19 +253,51 @@ class FigmaRoomScreen extends StatelessWidget {
     return Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
       width:_number(scene['width']), height:_number(scene['height']),
       child: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter:FigmaPainter(scene,loaded.images, rows:rows, name:name))),
+        Positioned.fill(child: CustomPaint(painter:FigmaPainter(scene,loaded.images, rows:rows, name:name,
+          tiles:loaded.tiles[name] as Map<String,dynamic>?, rooms:rooms, selected:selected, rowCode:rowCode, overview:overview, slotIndices:slotIndices))),
+        if (name == 'A03' && onSearch != null)
+          Positioned(left:202,top:684,width:175,height:58,child:Semantics(button:true,label:'Tìm phòng',
+            child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onSearch))),
+        if (name == 'A04' && rooms != null) ...[
+          Positioned(left:150,top:50,width:80,height:52,child:IconButton(
+            tooltip:'Tìm và lọc phòng',onPressed:onSearch,icon:const Icon(Icons.filter_alt_outlined))),
+          Positioned(left:16,top:415,width:175,height:58,child:Semantics(button:true,label:'Phòng trước',
+            child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:canPrevious ? onPrevious : null))),
+          Positioned(left:202,top:415,width:175,height:58,child:Semantics(button:true,label:'Phòng sau',
+            child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:canNext ? onNext : null))),
+          Positioned(left:16,top:486,width:361,height:39,child:GestureDetector(
+            behavior:HitTestBehavior.opaque,
+            onTapUp:(event) {
+              final p=event.localPosition;
+              final index=(p.dx/361*50).floor().clamp(0,49)+(p.dy<19.5 ? 50 : 0);
+              onOverview?.call(index);
+            },
+            onHorizontalDragEnd:(event) { if(event.primaryVelocity!=null) {
+              if(event.primaryVelocity!<0 && canNext) onNext?.call();
+              if(event.primaryVelocity!>0 && canPrevious) onPrevious?.call();
+            }},
+          )),
+          Positioned(left:32,top:623,width:329,height:58,child:Semantics(button:true,label:'Xem phòng',
+            child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onDetail))),
+          for (var i=0;i<rooms!.length && i<((loaded.tiles[name]['slots'] as List).length);i++)
+            _RoomHit(slot:(loaded.tiles[name]['slots'] as List)[slotIndices?[i] ?? i],room:rooms![i],onTap:onSelect),
+        ],
         if (name == 'A03' && (rows == null || rows!.any((row) => row['code'] == 'A')))
           Positioned(left:32,top:596,width:329,height:58,child:Semantics(
             button:true, label:'Mở dãy A', child:GestureDetector(
               behavior:HitTestBehavior.opaque,
-              onTap:() => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => FigmaRoomScreen(name:'A04', rows:rows))),
+              onTap:() {
+                if(onOpenRow!=null) { onOpenRow!('A'); return; }
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => FigmaRoomScreen(name:'A04', rows:rows)));
+              },
             ),
           )),
         for (final hit in scene['hits'] as List)
-          if (name == 'A03' && hit['value'] == 'A' && (rows == null || rows!.any((row) => row['code'] == hit['value'])))
-            _HitTarget(hit:hit, label:_rowLabel(hit['value']), onTap:() => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => FigmaRoomScreen(name:'A04', rows:rows))))
+          if (name == 'A03' && ((onOpenRow != null && rows!.any((row) => row['code'] == hit['value'])) || (onOpenRow == null && hit['value'] == 'A' && (rows == null || rows!.any((row) => row['code'] == hit['value'])))))
+            _HitTarget(hit:hit, label:_rowLabel(hit['value']), onTap:() {
+              if (onOpenRow != null) { onOpenRow!(hit['value'] as String); return; }
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => FigmaRoomScreen(name:'A04', rows:rows)));
+            })
           else if (name == 'A04' && hit['value'] == 'back')
             _HitTarget(hit:hit, onTap:() => Navigator.of(context).maybePop()),
       ]),
@@ -206,4 +330,17 @@ class _HitTarget extends StatelessWidget {
       child: Semantics(button:true,label:label ?? hit['label'] as String,
         child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onTap)));
   }
+}
+
+class _RoomHit extends StatelessWidget {
+  final dynamic slot;
+  final Map<String,dynamic> room;
+  final ValueChanged<String>? onTap;
+  const _RoomHit({required this.slot,required this.room,this.onTap});
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left:_number(slot['x']),top:_number(slot['y']),width:_number(slot['w']),height:_number(slot['h']),
+    child:Semantics(button:true,label:"${room['code']}, ${roomDescription(room)}",
+      child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:()=>onTap?.call(room['code'] as String))),
+  );
 }
