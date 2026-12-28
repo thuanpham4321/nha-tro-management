@@ -17,7 +17,9 @@ void main() {
       overrides: [inventoryClientProvider.overrideWithValue(client)],
       child: const MaterialApp(home: RowsPage()),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(find.byType(FigmaRoomScreen), findsOneWidget);
     client.close();
   });
@@ -35,10 +37,14 @@ void main() {
       overrides: [inventoryClientProvider.overrideWithValue(client)],
       child: const MaterialApp(home: RowsPage()),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(find.text('Chưa kết nối được hệ thống'), findsOneWidget);
     await tester.tap(find.text('Thử lại'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(find.byType(FigmaRoomScreen), findsOneWidget);
     client.close();
   });

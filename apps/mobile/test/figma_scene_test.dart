@@ -12,9 +12,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.runAsync(() async { await FigmaAssets.load(); });
+      final assets = await tester.runAsync(FigmaAssets.load);
+      expect(assets, isNotNull);
       final boundary = GlobalKey();
-      await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner:false, home: RepaintBoundary(key:boundary, child:FigmaRoomScreen(name:name))));
+      await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner:false, home: RepaintBoundary(key:boundary, child:FigmaRoomScreen(name:name, assets:assets))));
       await tester.pumpAndSettle();
       expect(find.byType(CustomPaint), findsWidgets);
       final output = Platform.environment['FIGMA_SCREENSHOT_DIR'];

@@ -123,29 +123,34 @@ class FigmaPainter extends CustomPainter {
 
 class FigmaRoomScreen extends StatelessWidget {
   final String name;
-  const FigmaRoomScreen({super.key, required this.name});
+  final FigmaAssets? assets;
+  const FigmaRoomScreen({super.key, required this.name, this.assets});
+
+  Widget buildScene(BuildContext context, FigmaAssets loaded) {
+    final scene = loaded.scenes[name] as Map<String, dynamic>;
+    return Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
+      width:_number(scene['width']), height:_number(scene['height']),
+      child: Stack(children: [
+        Positioned.fill(child: CustomPaint(painter:FigmaPainter(scene,loaded.images))),
+        for (final hit in scene['hits'] as List)
+          if (name == 'A03' && hit['value'] == 'A')
+            _HitTarget(hit:hit, onTap:() => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => const FigmaRoomScreen(name:'A04'))))
+          else if (name == 'A04' && hit['value'] == 'back')
+            _HitTarget(hit:hit, onTap:() => Navigator.of(context).maybePop()),
+      ]),
+    )));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xffe8e9ed),
-    body: FutureBuilder<FigmaAssets>(
+    body: assets != null ? buildScene(context, assets!) : FutureBuilder<FigmaAssets>(
       future: FigmaAssets.load(),
       builder: (context, snapshot) {
         if (snapshot.hasError) return const Center(child: Text('Không mở được tài sản thiết kế.'));
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        final assets = snapshot.data!;
-        final scene = assets.scenes[name] as Map<String, dynamic>;
-        return Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(
-          width:_number(scene['width']), height:_number(scene['height']),
-          child: Stack(children: [
-            Positioned.fill(child: CustomPaint(painter:FigmaPainter(scene,assets.images))),
-            for (final hit in scene['hits'] as List)
-              if (name == 'A03' && hit['value'] == 'A')
-                _HitTarget(hit:hit, onTap:() => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const FigmaRoomScreen(name:'A04'))))
-              else if (name == 'A04' && hit['value'] == 'back')
-                _HitTarget(hit:hit, onTap:() => Navigator.of(context).maybePop()),
-          ]),
-        )));
+        return buildScene(context, snapshot.data!);
       },
     ),
   );
