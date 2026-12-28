@@ -1,4 +1,9 @@
 # Design handoff — Figma Onboarding
+
+## Liên kết thiết kế mới do PO gửi
+
+[Onboarding](https://www.figma.com/design/BNA9RsSghgHHMaKXZgmOPX/Onboarding?node-id=154-262) là file tham chiếu mới. Đã mở được canvas trang 17 và thấy tổng quan Web/Mobile. Figma yêu cầu đăng nhập để inspect. Chưa xác minh token và từng frame của file này. Các ID và liên kết bên dưới thuộc file bàn giao cũ, cần xác minh lại trước khi dùng cho UI.
+
 Nguồn: [Onboarding / trang 17](https://www.figma.com/design/yBBlQk0r0F172sOeM1PrHu/Onboarding?node-id=154-262&t=m67IiBmZsJ4yhSaE-1). Page 154:262 — “17. Bấm trên hình, app cho ba mẹ”. Đọc metadata thực tế 28/12/2026, 36 A + 22 W top-level frames; component frame 154:300, quy tắc/đối chiếu 164:2865; các artwork hình gốc 154:409–414. Không sửa Figma. Metadata xác nhận tên/kích thước/ID, chưa kiểm tra screenshot từng frame, interactions, token và màu/font; khi code từng frame cần đọc design context + screenshot, trích assets hợp lệ, xác minh text và state. Không tự suy đoán visual chính xác. Các screen khác ngoài page chưa được audit.
 
 ## Mapping node trực tiếp
@@ -82,3 +87,16 @@ Mobile frames 393×852; Desktop 1440×1024 (kích thước canvas, không phải
 - Accessibility: contrast, keyboard focus, label form, screen reader, logical navigation, responsive text wrapping; scan camera permissions, denied fallback.
 - UI chưa thấy: empty/loading/error/permission/retry/batch partial/adjustment/refund/transfer/opening import detail; tạo bằng pattern Figma rồi PO signoff. Thiết kế thật lấy từng node get_design_context trước coding, chụp đối chiếu Web/Mobile, ghi link/FR/TC vào PR. Không nhúng toàn bộ screenshot làm UI.
 
+
+## Nguồn ảnh tham chiếu mới
+
+Theo xác nhận của PO, dùng ảnh gốc trong `docs/design/web/` và
+`docs/design/mobile/` cùng tài liệu này để đối chiếu. Tại lần kiểm tra này,
+chưa tìm thấy hai thư mục trong workspace hoặc nhánh PR #1. Chưa thể xác minh
+W05/A04 theo ảnh gốc. Cần bổ sung ảnh vào nhánh PR hoặc cung cấp đường dẫn
+đến bộ ảnh. Không gọi Figma MCP khi công cụ không khả dụng.
+
+Ngay cả khi có ảnh raster, cần xác nhận thêm font và weight chính xác, token
+màu, kích thước và spacing theo đơn vị thiết kế, nguồn icon/ảnh gốc, biến thể
+component, breakpoint, trạng thái focus/disabled/loading/error và luồng tương
+tác không xuất hiện trong ảnh. Không dùng ảnh chụp làm giao diện ứng dụng.

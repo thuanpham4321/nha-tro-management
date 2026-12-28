@@ -1,0 +1,69 @@
+name: rental-local
+x-backend: &backend
+  build: ./apps/backend
+  environment:
+    APP_ENV: dev
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-rental}:${POSTGRES_PASSWORD:-local_demo}@db:5432/${POSTGRES_DB:-rental}
+    IMAGE_BUCKET: ${IMAGE_BUCKET:-rental-demo}
+    S3_ENDPOINT: http://storage:9090
+    AWS_ACCESS_KEY_ID: ${S3_ROOT_USER:-localdemo}
+    AWS_SECRET_ACCESS_KEY: ${S3_ROOT_PASSWORD:-localdemo123}
+    AWS_DEFAULT_REGION: us-east-1
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rental}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_demo}
+      POSTGRES_DB: ${POSTGRES_DB:-rental}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rental} -d ${POSTGRES_DB:-rental}"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  storage:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - objectdata:/s3mockroot
+  init:
+    <<: *backend
+    command: ["python", "-m", "app.local_init"]
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_started
+  backend:
+    <<: *backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/ready')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  web:
+    build: ./apps/web
+    environment:
+      API_URL: http://backend:8000/api/v1
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  pgdata:
+  objectdata:
