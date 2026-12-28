@@ -29,7 +29,7 @@ Nguồn kiểm kê là nhánh feature hiện tại. Trạng thái phản ánh co
 - FR-02, BR-01, UF04, TC02/TC03/TC36. API GET /rows trả số phòng theo trạng thái thuê và số phòng EMPTY + READY. Tổng đếm lấy từ database, gồm cả dãy chưa có phòng.
 - Web W01 hiển thị tổng số dãy, phòng có người và phòng trống từ API. Mobile A03 cung cấp nhãn số phòng theo API cho trình đọc màn hình. Ô tiền trọ còn thiếu chưa có nguồn dữ liệu nên hiển thị chưa có dữ liệu khi chạy thực.
 - Không cần migration mới vì chỉ tổng hợp các cột hiện có. Không thay đổi quy tắc trạng thái.
-- Các trường tài chính và trạng thái phòng trong W05/A04 vẫn chưa được nối đầy đủ với dữ liệu nghiệp vụ. Luồng các dãy ngoài A, tìm kiếm tên/điện thoại, QR, lọc UI và trạng thái lỗi còn thiếu. Slice này chưa được nghiệm thu trọn vẹn.
+- Các trường tài chính chưa có nguồn nghiệp vụ. Phần đọc phòng W05/A04 đã nối API, còn tìm tên/điện thoại, QR và xác minh UI theo Figma. Slice này chưa được nghiệm thu trọn vẹn.
 - Chỉ dùng dữ liệu demo. Authentication và RBAC vẫn BLOCKED. Không mở luồng ghi quản trị để thay thế. Gate 1 và Gate 2 chưa hoàn thành.
 
 
@@ -39,3 +39,10 @@ Nguồn kiểm kê là nhánh feature hiện tại. Trạng thái phản ánh co
 - Không thay đổi schema hoặc migration. GET /rooms dùng hợp đồng hiện có. Số liệu tài chính và hồ sơ thuê chưa có nguồn sẽ không được coi là dữ liệu thực.
 - CI bổ sung kiểm thử Web và Flutter, cùng ảnh render từ dữ liệu demo. Đã xem ảnh CI W05/A04 và sửa lỗi font của Flutter test. Font động dùng Be Vietnam Pro theo metadata thiết kế. Xác nhận thị giác Figma vẫn BLOCKED do phiên MCP không có quyền đọc file. Bộ lọc và state mới cần đối chiếu khi quyền được cấp.
 - Còn thiếu tìm tên/điện thoại, QR, hồ sơ và lịch sử khách, các luồng ghi quản trị. Authentication/RBAC và Gate 1 vẫn BLOCKED. Chưa nghiệm thu Gate 2.
+
+
+## Kiểm tra lại Figma MCP
+
+- create_session trả lỗi Unknown tool. Chưa xác minh được quyền đọc file bằng MCP trong phiên này. Không thay đổi W05/A04 hoặc API.
+- Bổ sung kiểm thử hợp đồng đọc 800 phòng, 8 dãy, mọi tổ hợp trạng thái thuê và khả dụng, tổng lọc, tìm mã và phân trang. Kiểm thử dùng SQLite và dữ liệu tổng hợp, không thay thế nghiệm thu PostgreSQL hoặc UAT.
+- Gate 2 chưa nghiệm thu. Authentication và RBAC giữ BLOCKED.

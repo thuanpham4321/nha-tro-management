@@ -35,5 +35,13 @@ Mỗi slice cần yêu cầu và ca kiểm thử tương ứng trong SRS, BUSINE
 
 - Đã nối mã phòng, dãy, trạng thái thuê và khả dụng với GET /rooms trên W05/A04. Có chọn phòng, sơ đồ thu nhỏ, trang trước/sau, trạng thái rỗng và thử lại.
 - Kiểm tra TC02/03/06/36 cho phần đọc. TC06 đầy đủ còn phụ thuộc hồ sơ thuê và lịch sử. QR và luồng ghi chờ các phụ thuộc Gate 1.
-- Figma MCP không truy cập được file chính thức trong phiên này. Chưa nghiệm thu giao diện bộ lọc, trạng thái mới và bố cục theo từng dãy. Cần cấp quyền đọc rồi đối chiếu W05/A04 và các state liên quan.
+- Lần kiểm tra lại Figma MCP trả Unknown tool cho create_session. Chưa xác định được quyền đọc file. Giữ nguyên UI và chờ khôi phục công cụ trước khi đối chiếu W05/A04 và bộ lọc.
 - Tìm tên và số điện thoại chờ FR-03. Hồ sơ khách, lịch sử và các thao tác quản trị tiếp tục BLOCKED theo phụ thuộc hiện hành.
+
+
+## Thứ tự tiếp theo
+
+1. Khôi phục Figma MCP và xác minh quyền đọc file chính thức. Đối chiếu W05/A04, bộ lọc và trạng thái theo từng dãy trước khi nghiệm thu UI.
+2. Kiểm thử tra cứu 800 phòng với mọi tổ hợp trạng thái thuê và khả dụng, phân trang, tổng và tìm mã. Bằng chứng nằm trong test_inventory_browse.py và CI.
+3. Hồ sơ và lịch sử khách cần điều kiện Gate 1 đã nghiệm thu. Tìm theo tên/điện thoại phụ thuộc hồ sơ khách.
+4. QR và thao tác quản trị dãy/phòng tiếp tục BLOCKED theo phụ thuộc Gate 1. Không mở luồng ghi để thay thế.
