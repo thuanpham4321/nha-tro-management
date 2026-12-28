@@ -20,3 +20,8 @@
 .inventory-tools label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 .inventory-tools input,.inventory-tools select{padding:8px 10px;border:1px solid #aaa;border-radius:10px;font:inherit}
 .inventory-pages{align-items:center}
+
+@font-face{font-family:"Be Vietnam Pro";src:url("/fonts/BeVietnamPro-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url("/fonts/BeVietnamPro-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Be Vietnam Pro";src:url("/fonts/BeVietnamPro-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+.figma-scene svg text,.inventory-tools,.inventory-pages{font-family:"Be Vietnam Pro",sans-serif}

@@ -2,10 +2,18 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rental_mobile/figma_scene.dart';
 
 void main() {
+  setUpAll(() async {
+    final fonts=FontLoader('BeVietnamPro');
+    for(final name in ['Regular','SemiBold','Bold']) {
+      fonts.addFont(rootBundle.load('assets/fonts/BeVietnamPro-$name.ttf'));
+    }
+    await fonts.load();
+  });
   for (final name in ['A03','A04']) {
     testWidgets('Render Figma $name', (tester) async {
       tester.view.physicalSize = const Size(393,852);

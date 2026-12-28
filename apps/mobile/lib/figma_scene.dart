@@ -133,7 +133,7 @@ class FigmaPainter extends CustomPainter {
     if (liveRow != null) {
       void drawLabel(String text, double x, Color color, FontWeight weight, {bool right = false}) {
         final painter = TextPainter(
-          text: TextSpan(text:text, style:TextStyle(fontSize:18, color:color, fontWeight:weight)),
+          text: TextSpan(text:text, style:TextStyle(fontFamily:'BeVietnamPro',fontSize:18, color:color, fontWeight:weight)),
           textDirection: TextDirection.ltr, textAlign:right ? TextAlign.right : TextAlign.left,
         )..layout(maxWidth:180);
         final baseline = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
@@ -144,7 +144,7 @@ class FigmaPainter extends CustomPainter {
     }
   }
   void _label(Canvas canvas,String text,double x,double baseline,double size,Color color,FontWeight weight,{bool center=false}) {
-    final painter=TextPainter(text:TextSpan(text:text,style:TextStyle(fontSize:size,color:color,fontWeight:weight)),
+    final painter=TextPainter(text:TextSpan(text:text,style:TextStyle(fontFamily:'BeVietnamPro',fontSize:size,color:color,fontWeight:weight)),
       textDirection:TextDirection.ltr)..layout();
     painter.paint(canvas,Offset(center ? x-painter.width/2 : x,baseline-painter.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
   }
