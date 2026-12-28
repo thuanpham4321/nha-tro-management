@@ -1,4 +1,9 @@
 # Design handoff — Figma Onboarding
+
+## Liên kết thiết kế mới do PO gửi
+
+[Onboarding](https://www.figma.com/design/BNA9RsSghgHHMaKXZgmOPX/Onboarding?node-id=154-262) là file tham chiếu mới. Đã mở được canvas trang 17 và thấy tổng quan Web/Mobile. Figma yêu cầu đăng nhập để inspect. Chưa xác minh token và từng frame của file này. Các ID và liên kết bên dưới thuộc file bàn giao cũ, cần xác minh lại trước khi dùng cho UI.
+
 Nguồn: [Onboarding / trang 17](https://www.figma.com/design/yBBlQk0r0F172sOeM1PrHu/Onboarding?node-id=154-262&t=m67IiBmZsJ4yhSaE-1). Page 154:262 — “17. Bấm trên hình, app cho ba mẹ”. Đọc metadata thực tế 28/12/2026, 36 A + 22 W top-level frames; component frame 154:300, quy tắc/đối chiếu 164:2865; các artwork hình gốc 154:409–414. Không sửa Figma. Metadata xác nhận tên/kích thước/ID, chưa kiểm tra screenshot từng frame, interactions, token và màu/font; khi code từng frame cần đọc design context + screenshot, trích assets hợp lệ, xác minh text và state. Không tự suy đoán visual chính xác. Các screen khác ngoài page chưa được audit.
 
 ## Mapping node trực tiếp

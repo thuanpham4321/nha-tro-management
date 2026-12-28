@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 void main() => runApp(const ProviderScope(child: RentalApp()));
 
@@ -8,7 +10,9 @@ class RentalApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Nhà trọ gia đình',
-    theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xffc8ed52))),
+    theme: ThemeData(useMaterial3: true,
+      scaffoldBackgroundColor: const Color(0xffe8e9ed),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xffc8ed52))),
     home: const HomePage(),
   );
 }
@@ -16,8 +20,98 @@ class RentalApp extends StatelessWidget {
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
   @override
+  Widget build(BuildContext context) {
+    final actions = <(IconData, String)>[
+      (Icons.storefront_outlined, 'Ghi nợ tiền quán'),
+      (Icons.account_balance_wallet_outlined, 'Thu tiền trọ'),
+      (Icons.bolt_outlined, 'Ghi điện nước'),
+      (Icons.search, 'Tìm phòng trọ'),
+      (Icons.person_add_alt, 'Nhận khách mới'),
+      (Icons.format_list_bulleted, 'Xem sổ ghi chép'),
+    ];
+    return Scaffold(
+      body: SafeArea(child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Nhà trọ gia đình', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          Expanded(child: ListView(children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: const Color(0xff191b20), borderRadius: BorderRadius.circular(16)),
+              child: const Text('Chưa có dữ liệu thu tiền', style: TextStyle(color: Colors.white, fontSize: 20)),
+            ),
+            const SizedBox(height: 12),
+            GridView.builder(
+              shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2, mainAxisExtent: 96, crossAxisSpacing: 10, mainAxisSpacing: 10),
+              itemCount: actions.length,
+              itemBuilder: (context, index) {
+                final action = actions[index];
+                final available = index == 3;
+                return Material(
+                  color: available ? const Color(0xffc8ed52) : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: available ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RowsPage())) : null,
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(action.$1),
+                      const SizedBox(height: 6),
+                      Text(action.$2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    ]),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            const Text('Ghi chép gần đây', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Chưa có ghi chép', style: TextStyle(fontSize: 18))),
+            const Text('Các chức năng khác đang được phát triển.', style: TextStyle(fontSize: 15)),
+          ])),
+        ]),
+      )),
+      bottomNavigationBar: SafeArea(child: Row(children: [
+        Expanded(child: TextButton(onPressed: () {}, child: const Text('Trang chủ'))),
+        Expanded(child: TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RowsPage())), child: const Text('Phòng trọ'))),
+      ])),
+    );
+  }
+}
+
+class RowsPage extends StatefulWidget {
+  const RowsPage({super.key});
+  @override
+  State<RowsPage> createState() => _RowsPageState();
+}
+
+class _RowsPageState extends State<RowsPage> {
+  late Future<List<dynamic>> rows = loadRows();
+  Future<List<dynamic>> loadRows() async {
+    const base = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000/api/v1');
+    final response = await http.get(Uri.parse('$base/rows')).timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) throw Exception('API unavailable');
+    return jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
+  }
+  @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Nhà trọ gia đình')),
-    body: const Padding(padding: EdgeInsets.all(24), child: Text('Nền tảng ứng dụng', style: TextStyle(fontSize: 20))),
+    appBar: AppBar(title: const Text('Phòng trọ')),
+    body: FutureBuilder<List<dynamic>>(
+      future: rows,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+        if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Chưa kết nối được hệ thống'),
+          TextButton(onPressed: () => setState(() => rows = loadRows()), child: const Text('Thử lại')),
+        ]));
+        final items = snapshot.data ?? [];
+        if (items.isEmpty) return const Center(child: Text('Chưa có dãy phòng'));
+        return ListView(children: [
+          for (final row in items)
+            Card(child: ListTile(title: Text(row['name'] as String), subtitle: Text("${row['room_count']} phòng"))),
+        ]);
+      },
+    ),
   );
 }

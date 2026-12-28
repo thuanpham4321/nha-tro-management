@@ -56,3 +56,9 @@ Máy hiện không có docker hoặc flutter trong PATH. Cài Python dependencie
 ## Đối chiếu Figma
 
 Gate 1 hiện có khung Web danh sách dãy và phòng, Mobile có trang khởi đầu. W01/W22 và A01/A02 chưa được triển khai đủ theo thiết kế. Màu sắc và bố cục chưa được xác minh bằng token và ảnh từng frame. Cần hoàn thiện phần đăng nhập và phân quyền theo FR-01/17, tích hợp lưu ảnh, runner và kiểm chứng thực tế trước nghiệm thu Gate 1.
+
+## Cập nhật giao diện và CI
+
+Web hiển thị dãy và số phòng từ API theo bố cục thanh bên của W01. Khi chưa có tài sản hình khu trọ, màn hình dùng danh sách dãy. Mobile dùng bố cục A02 với các thao tác chưa triển khai được vô hiệu hóa. Nút tìm phòng mở danh sách dãy từ API. Dùng `--dart-define=API_URL=http://10.0.2.2:8000/api/v1` cho Android emulator khi chạy API local. Thiết bị khác cần địa chỉ API có thể truy cập.
+
+CI lần đầu có lỗi Flutter do thiếu flutter_lints trong runner được tạo tạm. Đã bổ sung dependency. Cần chờ lần chạy tiếp theo để xác nhận.
