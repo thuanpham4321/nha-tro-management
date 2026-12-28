@@ -103,7 +103,7 @@ class _MeterPhotoPageState extends State<MeterPhotoPage> {
       }),
       ElevatedButton(onPressed:busy ? null : () => pick(ImageSource.camera), child:const Text('Chụp ảnh')),
       ElevatedButton(onPressed:busy ? null : () => pick(ImageSource.gallery), child:const Text('Chọn ảnh')),
-      if (photo != null) Text('Đã chọn ảnh ' + photo!.name),
+      if (photo != null) Text('Đã chọn ảnh ${photo!.name}'),
       ElevatedButton(onPressed:busy ? null : upload, child:const Text('Gửi ảnh')),
       if (message.isNotEmpty) Text(message),
     ]),

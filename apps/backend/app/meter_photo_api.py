@@ -72,11 +72,13 @@ def upload(data: PhotoInput):
         return describe(photo, room.code)
 
 @router.get("")
-def list_photos(room_code: str, kind: Literal["ELECTRIC", "WATER"]):
+def list_photos(room_code: str, kind: Literal["ELECTRIC", "WATER"], period: str | None = None):
     demo_only()
     with Session() as session:
-        photos = session.scalars(select(MeterPhoto).join(Room).where(
-            Room.code == room_code, MeterPhoto.kind == kind).order_by(MeterPhoto.period.desc()).limit(2))
+        query = select(MeterPhoto).join(Room).where(Room.code == room_code, MeterPhoto.kind == kind)
+        if period:
+            query = query.where(MeterPhoto.period <= period)
+        photos = session.scalars(query.order_by(MeterPhoto.period.desc()).limit(2))
         return [describe(photo, room_code) for photo in photos]
 
 @router.get("/{photo_id}/image")

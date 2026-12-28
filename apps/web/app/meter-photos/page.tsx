@@ -12,7 +12,7 @@ export default function MeterPhotos() {
   const [zoom,setZoom] = useState<Photo|null>(null);
   const [busy,setBusy] = useState(false);
   async function load() {
-    const response = await fetch('/api/demo/meter-photos?room_code='+encodeURIComponent(room)+'&kind='+kind);
+    const response = await fetch('/api/demo/meter-photos?room_code='+encodeURIComponent(room)+'&kind='+kind+(period ? '&period='+encodeURIComponent(period) : ''));
     if (!response.ok) throw new Error('load');
     setPhotos(await response.json());
   }
@@ -49,7 +49,7 @@ export default function MeterPhotos() {
       setMessage(error instanceof Error ? error.message+' Vui lòng kiểm tra và thử lại.' : 'Không tải được ảnh.');
     } finally { setBusy(false); }
   }
-  return <main><a href="/">← Khu trọ</a><h1>Đối chiếu ảnh công tơ</h1>
+  return <main className="meter-page"><a href="/">← Khu trọ</a><h1>Đối chiếu ảnh công tơ</h1>
     <p>Dữ liệu demo</p>
     <form className="photo-form" onSubmit={submit}>
       <label>Mã phòng<input value={room} onChange={e=>{setRoom(e.target.value);setPhotos([])}} required /></label>
@@ -62,7 +62,7 @@ export default function MeterPhotos() {
     </form>
     {message && <p role="status">{message}</p>}
     <section className="grid">{photos.map((photo,index)=><article className="card" key={photo.id}>
-      <strong>{index === 0 ? 'Kỳ gần nhất' : 'Kỳ trước'} · {photo.period}</strong>
+      <strong>{period ? (photo.period === period ? 'Kỳ hiện tại' : 'Kỳ trước') : (index === 0 ? 'Kỳ gần nhất' : 'Kỳ trước')} · {photo.period}</strong>
       <button onClick={()=>setZoom(photo)}><img src={'/api/demo/meter-photos/'+photo.id} alt={'Ảnh công tơ '+photo.period} /></button>
       <span>Chỉ số {photo.reading}</span><span>{new Date(photo.captured_at).toLocaleString('vi-VN')}</span>
     </article>)}</section>
