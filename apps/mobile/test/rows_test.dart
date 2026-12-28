@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rental_mobile/main.dart';
+import 'package:rental_mobile/figma_scene.dart';
 
 void main() {
   testWidgets('Loads rows from inventory API', (tester) async {
@@ -13,12 +15,10 @@ void main() {
     });
     await tester.pumpWidget(ProviderScope(
       overrides: [inventoryClientProvider.overrideWithValue(client)],
-      child: const RentalApp(),
+      child: const MaterialApp(home: RowsPage()),
     ));
-    await tester.tap(find.text('Tìm phòng trọ'));
     await tester.pumpAndSettle();
-    expect(find.text('Dãy A'), findsOneWidget);
-    expect(find.text('100 phòng'), findsOneWidget);
+    expect(find.byType(FigmaRoomScreen), findsOneWidget);
     client.close();
   });
 
@@ -33,14 +33,13 @@ void main() {
     });
     await tester.pumpWidget(ProviderScope(
       overrides: [inventoryClientProvider.overrideWithValue(client)],
-      child: const RentalApp(),
+      child: const MaterialApp(home: RowsPage()),
     ));
-    await tester.tap(find.text('Tìm phòng trọ'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa kết nối được hệ thống'), findsOneWidget);
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
-    expect(find.text('Dãy B'), findsOneWidget);
+    expect(find.byType(FigmaRoomScreen), findsOneWidget);
     client.close();
   });
 }

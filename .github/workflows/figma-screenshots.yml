@@ -1,0 +1,53 @@
+name: Figma screen renders
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'apps/mobile/**'
+      - 'tools/figma/**'
+      - '.github/workflows/figma-screenshots.yml'
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - working-directory: apps/web
+        run: |
+          npm install
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium
+          npm run dev -- --hostname 127.0.0.1 > /tmp/next.log 2>&1 &
+          for attempt in $(seq 1 60); do curl -fsS http://127.0.0.1:3000 > /dev/null && break; sleep 2; done
+          node ../../tools/figma/capture-web.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: figma-web-renders
+          path: apps/web/figma-screenshots/
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+      - name: Prepare Flutter runner
+        run: |
+          flutter create --platforms=android,ios --project-name rental_mobile "$RUNNER_TEMP/rental_mobile"
+          cp apps/mobile/pubspec.yaml "$RUNNER_TEMP/rental_mobile/pubspec.yaml"
+          cp -R apps/mobile/lib/. "$RUNNER_TEMP/rental_mobile/lib/"
+          cp -R apps/mobile/assets "$RUNNER_TEMP/rental_mobile/assets"
+          cp -R apps/mobile/test/. "$RUNNER_TEMP/rental_mobile/test/"
+          rm -f "$RUNNER_TEMP/rental_mobile/test/widget_test.dart"
+      - name: Render Flutter screens
+        working-directory: ${{ runner.temp }}/rental_mobile
+        run: |
+          flutter pub get
+          FIGMA_SCREENSHOT_DIR="$GITHUB_WORKSPACE/figma-screenshots" flutter test test/figma_scene_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: figma-flutter-renders
+          path: figma-screenshots/

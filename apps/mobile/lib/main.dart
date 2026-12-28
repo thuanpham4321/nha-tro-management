@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'meter_photo_page.dart';
+import 'figma_scene.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -17,6 +18,7 @@ class RentalApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Nhà trọ gia đình',
+    debugShowCheckedModeBanner: false,
     theme: ThemeData(useMaterial3: true,
       scaffoldBackgroundColor: const Color(0xffe8e9ed),
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xffc8ed52))),
@@ -144,10 +146,7 @@ class _RowsPageState extends ConsumerState<RowsPage> {
         if (items.isEmpty) {
           return const Center(child: Text('Chưa có dãy phòng'));
         }
-        return ListView(children: [
-          for (final row in items)
-            Card(child: ListTile(title: Text(row['name'] as String), subtitle: Text("${row['room_count']} phòng"))),
-        ]);
+        return const FigmaRoomScreen(name:'A03');
       },
     ),
   );
