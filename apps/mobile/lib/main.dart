@@ -105,10 +105,12 @@ class _RowsPageState extends State<RowsPage> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (snapshot.hasError) {
+          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('Chưa kết nối được hệ thống'),
           TextButton(onPressed: () => setState(() => rows = loadRows()), child: const Text('Thử lại')),
         ]));
+        }
         final items = snapshot.data ?? [];
         if (items.isEmpty) {
           return const Center(child: Text('Chưa có dãy phòng'));
